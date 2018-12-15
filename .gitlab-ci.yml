@@ -3,7 +3,7 @@ image: alpine
 pages:
   script:
   - mkdir .public
-  - cp -r *.jpg *.html *.css files .public
+  - cp -r *.jpg *.html *.css examples files .public
   - mv .public public
   artifacts:
     paths:
