@@ -4,7 +4,7 @@ pages:
   script:
   - mkdir .public
   - cd site
-  - cp -r *.jpg *.html *.css examples files ../.public
+  - cp -r *.jpg *.html *.css examples files man ../.public
   - cd ..
   - mv .public public
   artifacts:
