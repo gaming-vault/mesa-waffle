@@ -32,7 +32,7 @@ wayland_window_destroy(struct wcore_window *wc_self)
     bool ok = wegl_surface_teardown(&self->wegl);
 
     if (self->wl_window)
-        plat->wl_egl_window_destroy(self->wl_window);
+        plat->wl_egl.window_destroy(self->wl_window);
 
     if (self->wl_shell_surface)
         wl_shell_surface_destroy(self->wl_shell_surface);
@@ -224,8 +224,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
         self->window_height = height;
     }
 
-    self->wl_window = plat->wl_egl_window_create(self->wl_surface,
-                                                 width, height);
+    self->wl_window =
+        plat->wl_egl.window_create(self->wl_surface, width, height);
     if (!self->wl_window) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wl_egl_window_create failed");
         goto error;
@@ -296,8 +296,8 @@ wayland_window_resize(struct wcore_window *wc_self,
     struct wayland_platform *plat = wayland_platform(wegl_platform(wc_plat));
     struct wayland_display *dpy = wayland_display(self->wegl.wcore.display);
 
-    plat->wl_egl_window_resize(wayland_window(wc_self)->wl_window,
-                               width, height, 0, 0);
+    plat->wl_egl.window_resize(wayland_window(wc_self)->wl_window, width,
+                               height, 0, 0);
 
     if (!wayland_display_sync(dpy))
         return false;

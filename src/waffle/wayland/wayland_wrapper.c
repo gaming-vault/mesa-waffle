@@ -65,13 +65,12 @@ wayland_wrapper_init(void)
         return false;
     }
 
-#define WAFFLE_WAYLAND_SYM(rc, fn, params)                      \
-    wfl_##fn = (pfn_##fn)dlsym(dl_wl_client, #fn);              \
-    if (!wfl_##fn) {                                            \
-        wcore_errorf(WAFFLE_ERROR_FATAL,                        \
-                     "dlsym(\"%s\", \"" #fn "\") failed: %s",   \
-                     libwl_client_filename, dlerror());         \
-        return false;                                           \
+#define WAFFLE_WAYLAND_SYM(rc, fn, params)                                     \
+    wfl_##fn = (pfn_##fn)dlsym(dl_wl_client, #fn);                             \
+    if (!wfl_##fn) {                                                           \
+        wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
+                     libwl_client_filename, #fn, dlerror());                   \
+        return false;                                                          \
     }
 #include "wayland_sym.h"
 #undef WAFFLE_WAYLAND_SYM

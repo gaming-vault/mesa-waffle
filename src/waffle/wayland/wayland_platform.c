@@ -32,8 +32,8 @@ wayland_platform_destroy(struct wcore_platform *wc_self)
     struct wayland_platform *self = wayland_platform(wegl_platform(wc_self));
     bool ok = true;
 
-    if (self->dl_wl_egl) {
-        if (dlclose(self->dl_wl_egl)) {
+    if (self->wl_egl.handle) {
+        if (dlclose(self->wl_egl.handle)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -65,26 +65,25 @@ wayland_platform_create(void)
     if (!ok)
         goto error;
 
-    self->dl_wl_egl = dlopen(libwl_egl_filename, RTLD_LAZY | RTLD_LOCAL);
-    if (!self->dl_wl_egl) {
+    self->wl_egl.handle = dlopen(libwl_egl_filename, RTLD_LAZY | RTLD_LOCAL);
+    if (!self->wl_egl.handle) {
         wcore_errorf(WAFFLE_ERROR_FATAL,
                      "dlopen(\"%s\") failed: %s",
                      libwl_egl_filename, dlerror());
         goto error;
     }
 
-#define RETRIEVE_WL_EGL_SYMBOL(function)                                  \
-    self->function = dlsym(self->dl_wl_egl, #function);                \
-    if (!self->function) {                                             \
-        wcore_errorf(WAFFLE_ERROR_FATAL,                             \
-                     "dlsym(\"%s\", \"" #function "\") failed: %s",    \
-                     libwl_egl_filename, dlerror());                      \
-        goto error;                                                    \
+#define RETRIEVE_WL_EGL_SYMBOL(function)                                       \
+    self->wl_egl.function = dlsym(self->wl_egl.handle, "wl_egl_" #function);   \
+    if (!self->wl_egl.function) {                                              \
+        wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
+                     libwl_egl_filename, "wl_egl_" #function, dlerror());      \
+        goto error;                                                            \
     }
 
-    RETRIEVE_WL_EGL_SYMBOL(wl_egl_window_create);
-    RETRIEVE_WL_EGL_SYMBOL(wl_egl_window_destroy);
-    RETRIEVE_WL_EGL_SYMBOL(wl_egl_window_resize);
+    RETRIEVE_WL_EGL_SYMBOL(window_create);
+    RETRIEVE_WL_EGL_SYMBOL(window_destroy);
+    RETRIEVE_WL_EGL_SYMBOL(window_resize);
 
 #undef RETRIEVE_WL_EGL_SYMBOL
 

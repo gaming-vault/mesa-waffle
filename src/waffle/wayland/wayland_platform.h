@@ -19,20 +19,21 @@ struct wl_surface;
 struct wayland_platform {
     struct wegl_platform wegl;
 
-    void *dl_wl_egl;
+    struct {
+        void *handle;
 
-    struct wl_egl_window *
-    (*wl_egl_window_create)(struct wl_surface *surface,
-                            int width, int height);
+        struct wl_egl_window *(*window_create)(struct wl_surface *surface,
+                                               int width,
+                                               int height);
 
-    void
-    (*wl_egl_window_destroy)(struct wl_egl_window *egl_window);
+        void (*window_destroy)(struct wl_egl_window *egl_window);
 
-    void
-    (*wl_egl_window_resize)(struct wl_egl_window *egl_window,
-                            int width, int height,
-                            int dx, int dy);
-
+        void (*window_resize)(struct wl_egl_window *egl_window,
+                              int width,
+                              int height,
+                              int dx,
+                              int dy);
+    } wl_egl;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(wayland_platform,
