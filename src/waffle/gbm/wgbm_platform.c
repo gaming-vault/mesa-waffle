@@ -38,8 +38,8 @@ wgbm_platform_destroy(struct wcore_platform *wc_self)
         }
     }
 
-    if (self->gbmHandle) {
-        if (dlclose(self->gbmHandle)) {
+    if (self->gbm.handle) {
+        if (dlclose(self->gbm.handle)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -63,24 +63,36 @@ wgbm_platform_create(void)
     if (!wegl_platform_init(&self->wegl, EGL_PLATFORM_GBM_KHR))
         goto error;
 
-    self->gbmHandle = dlopen(libgbm_filename, RTLD_LAZY | RTLD_LOCAL);
-    if (!self->gbmHandle) {
+    self->gbm.handle = dlopen(libgbm_filename, RTLD_LAZY | RTLD_LOCAL);
+    if (!self->gbm.handle) {
         wcore_errorf(WAFFLE_ERROR_FATAL,
                      "dlopen(\"%s\") failed: %s",
                      libgbm_filename, dlerror());
         goto error;
     }
 
-#define RETRIEVE_GBM_SYMBOL(type, function, required, args)            \
-    self->function = dlsym(self->gbmHandle, #function);                \
-    if (required && !self->function) {                                 \
-        wcore_errorf(WAFFLE_ERROR_FATAL,                             \
-                     "dlsym(\"%s\", \"" #function "\") failed: %s",    \
-                     libgbm_filename, dlerror());                      \
-        goto error;                                                    \
+#define RETRIEVE_GBM_SYMBOL(function)                                          \
+    self->gbm.function = dlsym(self->gbm.handle, "gbm_" #function);            \
+    if (!self->gbm.function) {                                                 \
+        wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
+                     libgbm_filename, "gbm_" #function, dlerror());            \
+        goto error;                                                            \
     }
 
-    GBM_FUNCTIONS(RETRIEVE_GBM_SYMBOL);
+    RETRIEVE_GBM_SYMBOL(create_device);
+    RETRIEVE_GBM_SYMBOL(device_get_fd);
+    RETRIEVE_GBM_SYMBOL(device_destroy);
+    RETRIEVE_GBM_SYMBOL(surface_create);
+    RETRIEVE_GBM_SYMBOL(surface_destroy);
+    RETRIEVE_GBM_SYMBOL(surface_lock_front_buffer);
+    RETRIEVE_GBM_SYMBOL(surface_release_buffer);
+
+#define RETRIEVE_GBM_SYMBOL_OPTIONAL(function)                                 \
+    self->gbm.function = dlsym(self->gbm.handle, "gbm_" #function);
+
+    RETRIEVE_GBM_SYMBOL_OPTIONAL(surface_create_with_modifiers);
+
+#undef RETRIEVE_GBM_SYMBOL_OPTIONAL
 #undef RETRIEVE_GBM_SYMBOL
 
     self->drm.handle = dlopen(libdrm_filename, RTLD_LAZY | RTLD_LOCAL);

@@ -25,8 +25,8 @@ wgbm_display_destroy(struct wcore_display *wc_self)
     bool ok = wegl_display_teardown(&self->wegl);
 
     if (self->gbm_device) {
-        int fd = plat->gbm_device_get_fd(self->gbm_device);
-        plat->gbm_device_destroy(self->gbm_device);
+        int fd = plat->gbm.device_get_fd(self->gbm_device);
+        plat->gbm.device_destroy(self->gbm_device);
         close(fd);
     }
 
@@ -103,7 +103,7 @@ wgbm_display_connect(struct wcore_platform *wc_plat,
         }
     }
 
-    self->gbm_device = plat->gbm_create_device(fd);
+    self->gbm_device = plat->gbm.create_device(fd);
     if (!self->gbm_device) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "gbm_create_device failed");
         goto error;

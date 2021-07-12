@@ -27,7 +27,7 @@ wgbm_window_teardown(struct wgbm_window *self)
     struct wgbm_platform *plat = wgbm_platform(wegl_platform(wc_plat));
     bool ok = wegl_surface_teardown(&self->wegl);
 
-    plat->gbm_surface_destroy(self->gbm_surface);
+    plat->gbm.surface_destroy(self->gbm_surface);
     return ok;
 }
 
@@ -53,7 +53,7 @@ wgbm_window_init(struct wgbm_window *self,
     bool ok = true;
 
     if (dpy->wegl.EXT_image_dma_buf_import_modifiers &&
-        plat->gbm_surface_create_with_modifiers) {
+        plat->gbm.surface_create_with_modifiers) {
         EGLint num_modifiers = 0;
         uint64_t *modifiers = NULL;
 
@@ -77,16 +77,12 @@ wgbm_window_init(struct wgbm_window *self,
             }
         }
 
-        self->gbm_surface =
-            plat->gbm_surface_create_with_modifiers(dpy->gbm_device,
-                                                    width, height, format,
-                                                    modifiers, num_modifiers);
+        self->gbm_surface = plat->gbm.surface_create_with_modifiers(
+            dpy->gbm_device, width, height, format, modifiers, num_modifiers);
         free(modifiers);
     } else {
-        self->gbm_surface =
-            plat->gbm_surface_create(dpy->gbm_device,
-                                     width, height, format,
-                                     GBM_BO_USE_RENDERING);
+        self->gbm_surface = plat->gbm.surface_create(
+            dpy->gbm_device, width, height, format, GBM_BO_USE_RENDERING);
     }
 
     if (!self->gbm_surface) {
@@ -156,11 +152,11 @@ wgbm_window_swap_buffers(struct wcore_window *wc_self)
         return false;
 
     struct wgbm_window *self = wgbm_window(wc_self);
-    struct gbm_bo *bo = plat->gbm_surface_lock_front_buffer(self->gbm_surface);
+    struct gbm_bo *bo = plat->gbm.surface_lock_front_buffer(self->gbm_surface);
     if (!bo)
         return false;
 
-    plat->gbm_surface_release_buffer(self->gbm_surface, bo);
+    plat->gbm.surface_release_buffer(self->gbm_surface, bo);
     return true;
 }
 
