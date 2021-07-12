@@ -176,8 +176,8 @@ choose_real_config(struct wegl_display *dpy,
     }
 
     EGLint num_configs = 0;
-    ok &= plat->eglChooseConfig(dpy->egl,
-                                attrib_list, &config, 1, &num_configs);
+    ok &=
+        plat->egl.ChooseConfig(dpy->egl, attrib_list, &config, 1, &num_configs);
     if (!ok) {
         wegl_emit_error(plat, "eglChooseConfig");
         return NULL;
@@ -216,8 +216,8 @@ wegl_config_choose(struct wcore_platform *wc_plat,
     if (!config->egl)
         goto fail;
 
-    ok = plat->eglGetConfigAttrib(dpy->egl, config->egl,
-                                  EGL_NATIVE_VISUAL_ID, &config->visual);
+    ok = plat->egl.GetConfigAttrib(dpy->egl, config->egl, EGL_NATIVE_VISUAL_ID,
+                                   &config->visual);
 
     if (!ok)
         goto fail;

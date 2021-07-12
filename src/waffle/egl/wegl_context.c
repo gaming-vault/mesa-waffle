@@ -26,12 +26,12 @@ bind_api(struct wegl_platform *plat, int32_t waffle_context_api)
 
     switch (waffle_context_api) {
         case WAFFLE_CONTEXT_OPENGL:
-            ok &= plat->eglBindAPI(EGL_OPENGL_API);
+            ok &= plat->egl.BindAPI(EGL_OPENGL_API);
             break;
         case WAFFLE_CONTEXT_OPENGL_ES1:
         case WAFFLE_CONTEXT_OPENGL_ES2:
         case WAFFLE_CONTEXT_OPENGL_ES3:
-            ok &= plat->eglBindAPI(EGL_OPENGL_ES_API);
+            ok &= plat->egl.BindAPI(EGL_OPENGL_ES_API);
             break;
         default:
             assert(false);
@@ -165,8 +165,8 @@ create_real_context(struct wegl_config *config,
     if (!bind_api(plat, waffle_context_api))
         return EGL_NO_CONTEXT;
 
-    EGLContext ctx = plat->eglCreateContext(dpy->egl, config->egl,
-                                            share_ctx, attrib_list);
+    EGLContext ctx =
+        plat->egl.CreateContext(dpy->egl, config->egl, share_ctx, attrib_list);
     if (!ctx)
         wegl_emit_error(plat, "eglCreateContext");
 
@@ -227,7 +227,7 @@ wegl_context_teardown(struct wegl_context *ctx)
         struct wegl_display *dpy = wegl_display(ctx->wcore.display);
         struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
 
-        if (!plat->eglDestroyContext(dpy->egl, ctx->egl)) {
+        if (!plat->egl.DestroyContext(dpy->egl, ctx->egl)) {
             wegl_emit_error(plat, "eglDestroyContext");
             result = false;
         }

@@ -13,7 +13,7 @@
 void
 wegl_emit_error(struct wegl_platform *plat, const char *egl_func_call)
 {
-    EGLint egl_error_code = plat->eglGetError();
+    EGLint egl_error_code = plat->egl.GetError();
     const char *egl_error_name;
 
     switch (egl_error_code) {
@@ -57,12 +57,8 @@ wegl_make_current(struct wcore_platform *wc_plat,
     EGLSurface surface = wc_window ? wegl_surface(wc_window)->egl : NULL;
     bool ok;
 
-    ok = plat->eglMakeCurrent(wegl_display(wc_dpy)->egl,
-                              surface,
-                              surface,
-                              wc_ctx
-                                  ? wegl_context(wc_ctx)->egl
-                                  : NULL);
+    ok = plat->egl.MakeCurrent(wegl_display(wc_dpy)->egl, surface, surface,
+                               wc_ctx ? wegl_context(wc_ctx)->egl : NULL);
     if (!ok)
         wegl_emit_error(plat, "eglMakeCurrent");
 
@@ -73,5 +69,5 @@ void*
 wegl_get_proc_address(struct wcore_platform *wc_self, const char *name)
 {
     struct wegl_platform *self = wegl_platform(wc_self);
-    return self->eglGetProcAddress(name);
+    return self->egl.GetProcAddress(name);
 }

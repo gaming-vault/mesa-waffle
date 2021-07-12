@@ -32,10 +32,8 @@ wegl_window_init(struct wegl_surface *surf,
         EGL_NONE,
     };
 
-    surf->egl =
-        plat->eglCreateWindowSurface(dpy->egl, config->egl,
-                                     (EGLNativeWindowType) native_window,
-                                     attrib_list);
+    surf->egl = plat->egl.CreateWindowSurface(
+        dpy->egl, config->egl, (EGLNativeWindowType)native_window, attrib_list);
     if (!surf->egl) {
         wegl_emit_error(plat, "eglCreateWindowSurface");
         goto fail;
@@ -73,8 +71,8 @@ wegl_pbuffer_init(struct wegl_surface *surf,
         EGL_NONE,
     };
 
-    surf->egl = plat->eglCreatePbufferSurface(dpy->egl, config->egl,
-                                              attrib_list);
+    surf->egl =
+        plat->egl.CreatePbufferSurface(dpy->egl, config->egl, attrib_list);
     if (!surf->egl) {
         wegl_emit_error(plat, "eglCreatePbufferSurface");
         goto fail;
@@ -95,7 +93,7 @@ wegl_surface_teardown(struct wegl_surface *surf)
     bool result = true;
 
     if (surf->egl) {
-        bool ok = plat->eglDestroySurface(dpy->egl, surf->egl);
+        bool ok = plat->egl.DestroySurface(dpy->egl, surf->egl);
         if (!ok) {
             wegl_emit_error(plat, "eglDestroySurface");
             result = false;
@@ -112,7 +110,7 @@ wegl_surface_swap_buffers(struct wcore_window *wc_window)
     struct wegl_display *dpy = wegl_display(surf->wcore.display);
     struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
 
-    bool ok = plat->eglSwapBuffers(dpy->egl, surf->egl);
+    bool ok = plat->egl.SwapBuffers(dpy->egl, surf->egl);
     if (!ok)
         wegl_emit_error(plat, "eglSwapBuffers");
 

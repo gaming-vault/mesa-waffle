@@ -27,65 +27,49 @@ struct wegl_platform {
     /// namely, Mesa's "surfaceless" platform.
     EGLint egl_surface_type_mask;
 
-    // EGL function pointers
-    void *eglHandle;
-
     // See https://www.khronos.org/registry/egl/extensions/EXT/EGL_EXT_client_extensions.txt
     const char *client_extensions;
 
-    EGLBoolean (*eglMakeCurrent)(EGLDisplay dpy, EGLSurface draw,
-                                 EGLSurface read, EGLContext ctx);
-    __eglMustCastToProperFunctionPointerType
-       (*eglGetProcAddress)(const char *procname);
+    struct {
+        void *handle;
 
-    // EGL 1.5
-    EGLDisplay (*eglGetPlatformDisplay)(EGLenum platform, void *native_display,
-                                        const EGLAttrib *attrib_list);
+        PFNEGLMAKECURRENTPROC MakeCurrent;
+        PFNEGLGETPROCADDRESSPROC GetProcAddress;
 
-    // display
-    EGLDisplay (*eglGetDisplay)(EGLNativeDisplayType display_id);
-    EGLBoolean (*eglInitialize)(EGLDisplay dpy, EGLint *major, EGLint *minor);
-    const char * (*eglQueryString)(EGLDisplay dpy, EGLint name);
-    EGLint (*eglGetError)(void);
-    EGLBoolean (*eglTerminate)(EGLDisplay dpy);
+        // display
+        PFNEGLGETDISPLAYPROC GetDisplay;
+        PFNEGLINITIALIZEPROC Initialize;
+        PFNEGLQUERYSTRINGPROC QueryString;
 
-    // config
-    EGLBoolean (*eglChooseConfig)(EGLDisplay dpy, const EGLint *attrib_list,
-                                  EGLConfig *configs, EGLint config_size,
-                                  EGLint *num_config);
+        PFNEGLGETERRORPROC GetError;
+        PFNEGLTERMINATEPROC Terminate;
 
-    // context
-    EGLBoolean (*eglBindAPI)(EGLenum api);
-    EGLContext (*eglCreateContext)(EGLDisplay dpy, EGLConfig config,
-                                   EGLContext share_context,
-                                   const EGLint *attrib_list);
-    EGLBoolean (*eglDestroyContext)(EGLDisplay dpy, EGLContext ctx);
+        // config
+        PFNEGLCHOOSECONFIGPROC ChooseConfig;
 
-    // window
-    EGLBoolean (*eglGetConfigAttrib)(EGLDisplay dpy, EGLConfig config,
-                                     EGLint attribute, EGLint *value);
-    EGLSurface (*eglCreateWindowSurface)(EGLDisplay dpy, EGLConfig config,
-                                         EGLNativeWindowType win,
-                                         const EGLint *attrib_list);
-    EGLSurface (*eglCreatePbufferSurface)(EGLDisplay dpy, EGLConfig config,
-                                          const EGLint *attrib_list);
-    EGLBoolean (*eglDestroySurface)(EGLDisplay dpy, EGLSurface surface);
-    EGLBoolean (*eglSwapBuffers)(EGLDisplay dpy, EGLSurface surface);
+        // context
+        PFNEGLBINDAPIPROC BindAPI;
+        PFNEGLCREATECONTEXTPROC CreateContext;
+        PFNEGLDESTROYCONTEXTPROC DestroyContext;
 
-    // EGL_EXT_platform_display
-    EGLDisplay (*eglGetPlatformDisplayEXT)(EGLenum platform, void *native_display,
-                                           const EGLint *attrib_list);
+        // window
+        PFNEGLGETCONFIGATTRIBPROC GetConfigAttrib;
+        PFNEGLCREATEWINDOWSURFACEPROC CreateWindowSurface;
+        PFNEGLCREATEPBUFFERSURFACEPROC CreatePbufferSurface;
+        PFNEGLDESTROYSURFACEPROC DestroySurface;
+        PFNEGLSWAPBUFFERSPROC SwapBuffers;
 
-    // EGL_EXT_image_dma_buf_import_modifiers
-    EGLBoolean (*eglQueryDmaBufFormatsEXT)(EGLDisplay dpy,
-                                           EGLint max_formats,
-                                           EGLint *formats,
-                                           EGLint *num_formats);
-    EGLBoolean (*eglQueryDmaBufModifiersEXT)(EGLDisplay dpy, EGLint format,
-                                             EGLint max_modifiers,
-                                             EGLuint64KHR *modifiers,
-                                             EGLBoolean *external_only,
-                                             EGLint *num_modifiers);
+        // Optional
+        // EGL 1.5
+        PFNEGLGETPLATFORMDISPLAYPROC GetPlatformDisplay;
+
+        // EGL_EXT_platform_display
+        PFNEGLGETPLATFORMDISPLAYEXTPROC GetPlatformDisplayEXT;
+
+        // EGL_EXT_image_dma_buf_import_modifiers
+        PFNEGLQUERYDMABUFFORMATSEXTPROC QueryDmaBufFormatsEXT;
+        PFNEGLQUERYDMABUFMODIFIERSEXTPROC QueryDmaBufModifiersEXT;
+    } egl;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(wegl_platform,

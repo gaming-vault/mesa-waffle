@@ -55,8 +55,8 @@ wegl_platform_teardown(struct wegl_platform *self)
         unsetenv("EGL_PLATFORM");
     }
 
-    if (self->eglHandle) {
-        if (dlclose(self->eglHandle)) {
+    if (self->egl.handle) {
+        if (dlclose(self->egl.handle)) {
             ok = false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -86,8 +86,8 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
     // Most Waffle platforms will call eglCreateWindowSurface.
     self->egl_surface_type_mask = EGL_WINDOW_BIT;
 
-    self->eglHandle = dlopen(libEGL_filename, RTLD_LAZY | RTLD_LOCAL);
-    if (!self->eglHandle) {
+    self->egl.handle = dlopen(libEGL_filename, RTLD_LAZY | RTLD_LOCAL);
+    if (!self->egl.handle) {
         wcore_errorf(WAFFLE_ERROR_FATAL,
                      "dlopen(\"%s\") failed: %s",
                      libEGL_filename, dlerror());
@@ -95,14 +95,13 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
         goto error;
     }
 
-#define RETRIEVE_EGL_SYMBOL(function)                                  \
-    self->function = dlsym(self->eglHandle, #function);                \
-    if (!self->function) {                                             \
-        wcore_errorf(WAFFLE_ERROR_FATAL,                             \
-                     "dlsym(\"%s\", \"" #function "\") failed: %s",    \
-                     libEGL_filename, dlerror());                      \
-        ok = false;                                                    \
-        goto error;                                                    \
+#define RETRIEVE_EGL_SYMBOL(function)                                          \
+    self->egl.function = dlsym(self->egl.handle, "egl" #function);             \
+    if (!self->egl.function) {                                                 \
+        wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
+                     libEGL_filename, "egl" #function, dlerror());             \
+        ok = false;                                                            \
+        goto error;                                                            \
     }
 
     // Use eglGetProcAddress to get EGL 1.5 symbols, not dlsym, because the
@@ -121,49 +120,49 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
     //   from the object libraries implementing those functions. However,
     //   portable clients cannot rely on this behavior.
     //
-#define RETRIEVE_EGL_SYMBOL_OPTIONAL(function) \
-    self->function = (void*) self->eglGetProcAddress(#function);
+#define RETRIEVE_EGL_SYMBOL_OPTIONAL(function)                                 \
+    self->egl.function = (void *)self->egl.GetProcAddress("egl" #function);
 
-    RETRIEVE_EGL_SYMBOL(eglMakeCurrent);
-    RETRIEVE_EGL_SYMBOL(eglGetProcAddress);
+    RETRIEVE_EGL_SYMBOL(MakeCurrent);
+    RETRIEVE_EGL_SYMBOL(GetProcAddress);
 
     // display
-    RETRIEVE_EGL_SYMBOL(eglGetDisplay);
-    RETRIEVE_EGL_SYMBOL(eglInitialize);
-    RETRIEVE_EGL_SYMBOL(eglQueryString);
-    RETRIEVE_EGL_SYMBOL(eglGetError);
-    RETRIEVE_EGL_SYMBOL(eglTerminate);
+    RETRIEVE_EGL_SYMBOL(GetDisplay);
+    RETRIEVE_EGL_SYMBOL(Initialize);
+    RETRIEVE_EGL_SYMBOL(QueryString);
+    RETRIEVE_EGL_SYMBOL(GetError);
+    RETRIEVE_EGL_SYMBOL(Terminate);
 
     // config
-    RETRIEVE_EGL_SYMBOL(eglChooseConfig);
+    RETRIEVE_EGL_SYMBOL(ChooseConfig);
 
     // context
-    RETRIEVE_EGL_SYMBOL(eglBindAPI);
-    RETRIEVE_EGL_SYMBOL(eglCreateContext);
-    RETRIEVE_EGL_SYMBOL(eglDestroyContext);
+    RETRIEVE_EGL_SYMBOL(BindAPI);
+    RETRIEVE_EGL_SYMBOL(CreateContext);
+    RETRIEVE_EGL_SYMBOL(DestroyContext);
 
     // window
-    RETRIEVE_EGL_SYMBOL(eglGetConfigAttrib);
-    RETRIEVE_EGL_SYMBOL(eglCreateWindowSurface);
-    RETRIEVE_EGL_SYMBOL(eglCreatePbufferSurface);
-    RETRIEVE_EGL_SYMBOL(eglDestroySurface);
-    RETRIEVE_EGL_SYMBOL(eglSwapBuffers);
+    RETRIEVE_EGL_SYMBOL(GetConfigAttrib);
+    RETRIEVE_EGL_SYMBOL(CreateWindowSurface);
+    RETRIEVE_EGL_SYMBOL(CreatePbufferSurface);
+    RETRIEVE_EGL_SYMBOL(DestroySurface);
+    RETRIEVE_EGL_SYMBOL(SwapBuffers);
 
     // EGL 1.5
-    RETRIEVE_EGL_SYMBOL_OPTIONAL(eglGetPlatformDisplay);
+    RETRIEVE_EGL_SYMBOL_OPTIONAL(GetPlatformDisplay);
 
     // EGL_EXT_platform_display
-    RETRIEVE_EGL_SYMBOL_OPTIONAL(eglGetPlatformDisplayEXT);
+    RETRIEVE_EGL_SYMBOL_OPTIONAL(GetPlatformDisplayEXT);
 
     // EGL_EXT_image_dma_buf_import_modifiers
-    RETRIEVE_EGL_SYMBOL_OPTIONAL(eglQueryDmaBufFormatsEXT);
-    RETRIEVE_EGL_SYMBOL_OPTIONAL(eglQueryDmaBufModifiersEXT);
+    RETRIEVE_EGL_SYMBOL_OPTIONAL(QueryDmaBufFormatsEXT);
+    RETRIEVE_EGL_SYMBOL_OPTIONAL(QueryDmaBufModifiersEXT);
 
 #undef RETRIEVE_EGL_SYMBOL
 #undef RETRIEVE_EGL_SYMBOL_OPTIONAL
 
     self->client_extensions =
-        self->eglQueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
+        self->egl.QueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
 
     if (!wegl_platform_can_use_eglGetPlatformDisplay(self) &&
         !wegl_platform_can_use_eglGetPlatformDisplayEXT(self)) {
@@ -181,7 +180,7 @@ wegl_platform_can_use_eglGetPlatformDisplay(const struct wegl_platform *plat)
 {
     const char *ext;
 
-    if (!plat->eglGetPlatformDisplay)
+    if (!plat->egl.GetPlatformDisplay)
         return false;
 
     switch (plat->egl_platform) {
@@ -213,7 +212,7 @@ wegl_platform_can_use_eglGetPlatformDisplayEXT(const struct wegl_platform *plat)
 {
     const char *ext;
 
-    if (!plat->eglGetPlatformDisplayEXT)
+    if (!plat->egl.GetPlatformDisplayEXT)
         return false;
 
     switch (plat->egl_platform) {

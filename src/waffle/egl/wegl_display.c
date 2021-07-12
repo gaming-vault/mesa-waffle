@@ -15,7 +15,7 @@ static bool
 get_apis(struct wegl_display *dpy)
 {
     struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
-    const char *apis = plat->eglQueryString(dpy->egl, EGL_CLIENT_APIS);
+    const char *apis = plat->egl.QueryString(dpy->egl, EGL_CLIENT_APIS);
 
     // Our minimum requirement - EGL 1.2 ...
     if (dpy->major_version != 1 || dpy->minor_version < 2) {
@@ -50,7 +50,7 @@ static bool
 get_extensions(struct wegl_display *dpy)
 {
     struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
-    const char *extensions = plat->eglQueryString(dpy->egl, EGL_EXTENSIONS);
+    const char *extensions = plat->egl.QueryString(dpy->egl, EGL_EXTENSIONS);
 
     if (!extensions) {
         wegl_emit_error(plat, "eglQueryString(EGL_EXTENSIONS)");
@@ -86,29 +86,29 @@ wegl_display_init(struct wegl_display *dpy,
     wcore_display_init(&dpy->wcore, wc_plat);
 
     if (wegl_platform_can_use_eglGetPlatformDisplay(plat)) {
-        dpy->egl = plat->eglGetPlatformDisplay(plat->egl_platform,
-                                               native_display, NULL);
+        dpy->egl = plat->egl.GetPlatformDisplay(plat->egl_platform,
+                                                native_display, NULL);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetPlatformDisplay");
             goto fail;
         }
     } else if (wegl_platform_can_use_eglGetPlatformDisplayEXT(plat)) {
-        dpy->egl = plat->eglGetPlatformDisplayEXT(plat->egl_platform,
-                                                  native_display, NULL);
+        dpy->egl = plat->egl.GetPlatformDisplayEXT(plat->egl_platform,
+                                                   native_display, NULL);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetPlatformDisplayEXT");
             goto fail;
         }
     } else {
-        dpy->egl = plat->eglGetDisplay((EGLNativeDisplayType) native_display);
+        dpy->egl = plat->egl.GetDisplay((EGLNativeDisplayType)native_display);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetDisplay");
             goto fail;
         }
     }
 
-    bool ok =
-        plat->eglInitialize(dpy->egl, &dpy->major_version, &dpy->minor_version);
+    bool ok = plat->egl.Initialize(dpy->egl, &dpy->major_version,
+                                   &dpy->minor_version);
     if (!ok) {
         wegl_emit_error(plat, "eglInitialize");
         goto fail;
@@ -136,7 +136,7 @@ wegl_display_teardown(struct wegl_display *dpy)
     bool ok = true;
 
     if (dpy->egl) {
-        ok = plat->eglTerminate(dpy->egl);
+        ok = plat->egl.Terminate(dpy->egl);
         if (!ok)
             wegl_emit_error(plat, "eglTerminate");
     }
