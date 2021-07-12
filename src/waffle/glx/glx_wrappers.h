@@ -28,8 +28,8 @@ wrapped_glXChooseFBConfig(struct glx_platform *platform,
                           const int *attribList, int *nitems)
 {
     X11_SAVE_ERROR_HANDLER
-    GLXFBConfig *configs = platform->glXChooseFBConfig(dpy, screen,
-                                                       attribList, nitems);
+    GLXFBConfig *configs =
+        platform->glx.ChooseFBConfig(dpy, screen, attribList, nitems);
     X11_RESTORE_ERROR_HANDLER
     return configs;
 }
@@ -41,8 +41,8 @@ wrapped_glXCreateContextAttribsARB(struct glx_platform *platform,
                                    const int *attrib_list)
 {
     X11_SAVE_ERROR_HANDLER
-    GLXContext ctx = platform->glXCreateContextAttribsARB(
-                        dpy, config, share_context, direct, attrib_list);
+    GLXContext ctx = platform->glx.CreateContextAttribsARB(
+        dpy, config, share_context, direct, attrib_list);
     X11_RESTORE_ERROR_HANDLER
     return ctx;
 }
@@ -53,8 +53,8 @@ wrapped_glXCreateNewContext(struct glx_platform *platform,
                             GLXContext shareList, Bool direct)
 {
     X11_SAVE_ERROR_HANDLER
-    GLXContext ctx = platform->glXCreateNewContext(dpy, config, renderType,
-                                                   shareList, direct);
+    GLXContext ctx = platform->glx.CreateNewContext(dpy, config, renderType,
+                                                    shareList, direct);
     X11_RESTORE_ERROR_HANDLER
     return ctx;
 }
@@ -65,7 +65,7 @@ wrapped_glXGetFBConfigAttrib(struct glx_platform *platform,
                              int attribute, int *value)
 {
     X11_SAVE_ERROR_HANDLER
-    int error = platform->glXGetFBConfigAttrib(dpy, config, attribute, value);
+    int error = platform->glx.GetFBConfigAttrib(dpy, config, attribute, value);
     X11_RESTORE_ERROR_HANDLER
     return error;
 }
@@ -75,7 +75,7 @@ wrapped_glXGetVisualFromFBConfig(struct glx_platform *platform,
                                  Display *dpy, GLXFBConfig config)
 {
     X11_SAVE_ERROR_HANDLER
-    XVisualInfo *vi = platform->glXGetVisualFromFBConfig(dpy, config);
+    XVisualInfo *vi = platform->glx.GetVisualFromFBConfig(dpy, config);
     X11_RESTORE_ERROR_HANDLER
     return vi;
 }
@@ -85,7 +85,7 @@ wrapped_glXDestroyContext(struct glx_platform *platform,
                           Display *dpy, GLXContext ctx)
 {
     X11_SAVE_ERROR_HANDLER
-    platform->glXDestroyContext(dpy, ctx);
+    platform->glx.DestroyContext(dpy, ctx);
     X11_RESTORE_ERROR_HANDLER
 }
 
@@ -94,7 +94,7 @@ wrapped_glXMakeCurrent(struct glx_platform *platform,
                        Display *dpy, GLXDrawable drawable, GLXContext ctx)
 {
     X11_SAVE_ERROR_HANDLER
-    Bool ok = platform->glXMakeCurrent(dpy, drawable, ctx);
+    Bool ok = platform->glx.MakeCurrent(dpy, drawable, ctx);
     X11_RESTORE_ERROR_HANDLER
     return ok;
 }
@@ -104,7 +104,7 @@ wrapped_glXQueryExtensionsString(struct glx_platform *platform,
                                  Display *dpy, int screen)
 {
     X11_SAVE_ERROR_HANDLER
-    const char *s = platform->glXQueryExtensionsString(dpy, screen);
+    const char *s = platform->glx.QueryExtensionsString(dpy, screen);
     X11_RESTORE_ERROR_HANDLER
     return s;
 }
@@ -114,6 +114,6 @@ wrapped_glXSwapBuffers(struct glx_platform *platform,
                        Display *dpy, GLXDrawable drawable)
 {
     X11_SAVE_ERROR_HANDLER
-    platform->glXSwapBuffers(dpy, drawable);
+    platform->glx.SwapBuffers(dpy, drawable);
     X11_RESTORE_ERROR_HANDLER
 }

@@ -12,28 +12,24 @@
 struct glx_platform {
     struct wcore_platform wcore;
 
-    // glX function pointers
-    void *glxHandle;
+    struct {
+        void *handle;
 
-    GLXContext (*glXCreateNewContext)(Display *dpy, GLXFBConfig config,
-                                      int renderType, GLXContext shareList,
-                                      Bool direct);
-    void (*glXDestroyContext)(Display *dpy, GLXContext ctx);
-    Bool (*glXMakeCurrent)(Display *dpy, GLXDrawable drawable, GLXContext ctx);
+        PFNGLXCREATENEWCONTEXTPROC CreateNewContext;
+        void (*DestroyContext)(Display *dpy, GLXContext ctx);
+        Bool (*MakeCurrent)(Display *dpy, GLXDrawable drawable, GLXContext ctx);
 
-    const char *(*glXQueryExtensionsString)(Display *dpy, int screen);
-    void *(*glXGetProcAddress)(const GLubyte *procname);
+        const char *(*QueryExtensionsString)(Display *dpy, int screen);
+        PFNGLXGETPROCADDRESSPROC GetProcAddress;
 
-    XVisualInfo *(*glXGetVisualFromFBConfig)(Display *dpy, GLXFBConfig config);
-    int (*glXGetFBConfigAttrib)(Display *dpy, GLXFBConfig config,
-                                int attribute, int *value);
-    GLXFBConfig *(*glXChooseFBConfig)(Display *dpy, int screen,
-                                      const int *attribList, int *nitems);
+        PFNGLXGETVISUALFROMFBCONFIGPROC GetVisualFromFBConfig;
+        PFNGLXGETFBCONFIGATTRIBPROC GetFBConfigAttrib;
+        PFNGLXCHOOSEFBCONFIGPROC ChooseFBConfig;
 
-    void (*glXSwapBuffers)(Display *dpy, GLXDrawable drawable);
+        void (*SwapBuffers)(Display *dpy, GLXDrawable drawable);
 
-
-    PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB;
+        PFNGLXCREATECONTEXTATTRIBSARBPROC CreateContextAttribsARB;
+    } glx;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(glx_platform,

@@ -25,8 +25,8 @@ glx_platform_destroy(struct wcore_platform *wc_self)
     struct glx_platform *self = glx_platform(wc_self);
     bool ok = true;
 
-    if (self->glxHandle) {
-        if (dlclose(self->glxHandle)) {
+    if (self->glx.handle) {
+        if (dlclose(self->glx.handle)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -56,38 +56,44 @@ glx_platform_create(void)
     wcore_platform_init(&self->wcore);
     posix_platform_init(&self->wcore, dso_names);
 
-    self->glxHandle = dlopen(libGL_filename, RTLD_LAZY | RTLD_LOCAL);
-    if (!self->glxHandle) {
+    self->glx.handle = dlopen(libGL_filename, RTLD_LAZY | RTLD_LOCAL);
+    if (!self->glx.handle) {
         wcore_errorf(WAFFLE_ERROR_FATAL,
                      "dlopen(\"%s\") failed: %s",
                      libGL_filename, dlerror());
         goto error;
     }
 
-#define RETRIEVE_GLX_SYMBOL(function)                                  \
-    self->function = dlsym(self->glxHandle, #function);                \
-    if (!self->function) {                                             \
-        wcore_errorf(WAFFLE_ERROR_FATAL,                             \
-                     "dlsym(\"%s\", \"" #function "\") failed: %s",    \
-                     libGL_filename, dlerror());                      \
-        goto error;                                                    \
+#define RETRIEVE_GLX_SYMBOL(function)                                          \
+    self->glx.function = dlsym(self->glx.handle, "glX" #function);             \
+    if (!self->glx.function) {                                                 \
+        wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
+                     libGL_filename, "glX" #function, dlerror());              \
+        goto error;                                                            \
     }
 
-    RETRIEVE_GLX_SYMBOL(glXCreateNewContext);
-    RETRIEVE_GLX_SYMBOL(glXDestroyContext);
-    RETRIEVE_GLX_SYMBOL(glXMakeCurrent);
+    RETRIEVE_GLX_SYMBOL(CreateNewContext);
+    RETRIEVE_GLX_SYMBOL(DestroyContext);
+    RETRIEVE_GLX_SYMBOL(MakeCurrent);
 
-    RETRIEVE_GLX_SYMBOL(glXQueryExtensionsString);
-    RETRIEVE_GLX_SYMBOL(glXGetProcAddress);
+    RETRIEVE_GLX_SYMBOL(QueryExtensionsString);
+    RETRIEVE_GLX_SYMBOL(GetProcAddress);
 
-    RETRIEVE_GLX_SYMBOL(glXGetVisualFromFBConfig);
-    RETRIEVE_GLX_SYMBOL(glXGetFBConfigAttrib);
-    RETRIEVE_GLX_SYMBOL(glXChooseFBConfig);
+    RETRIEVE_GLX_SYMBOL(GetVisualFromFBConfig);
+    RETRIEVE_GLX_SYMBOL(GetFBConfigAttrib);
+    RETRIEVE_GLX_SYMBOL(ChooseFBConfig);
 
-    RETRIEVE_GLX_SYMBOL(glXSwapBuffers);
+    RETRIEVE_GLX_SYMBOL(SwapBuffers);
+
+#define RETRIEVE_GLX_SYMBOL_OPTIONAL(function)                                 \
+    self->glx.function =                                                       \
+        (__typeof__(self->glx.function))self->glx.GetProcAddress(              \
+            (const uint8_t *)"glX" #function);
+
+    RETRIEVE_GLX_SYMBOL_OPTIONAL(CreateContextAttribsARB);
+
+#undef RETRIEVE_GLX_SYMBOL_OPTIONAL
 #undef RETRIEVE_GLX_SYMBOL
-
-    self->glXCreateContextAttribsARB = (PFNGLXCREATECONTEXTATTRIBSARBPROC) self->glXGetProcAddress((const uint8_t*) "glXCreateContextAttribsARB");
 
     self->wcore.vtbl = &glx_platform_vtbl;
     return &self->wcore;
@@ -122,7 +128,7 @@ glx_platform_get_proc_address(struct wcore_platform *wc_self,
                               const char *name)
 {
     struct glx_platform *self = glx_platform(wc_self);
-    return self->glXGetProcAddress((const GLubyte*) name);
+    return self->glx.GetProcAddress((const GLubyte *)name);
 }
 
 static const struct wcore_platform_vtbl glx_platform_vtbl = {
