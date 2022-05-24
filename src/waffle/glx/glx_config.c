@@ -90,6 +90,13 @@ glx_config_check_context_attrs(struct glx_display *dpy,
         return false;
     }
 
+    if (attrs->lose_context_on_reset && !dpy->ARB_create_context_robustness) {
+        wcore_errorf(WAFFLE_ERROR_UNSUPPORTED_ON_PLATFORM,
+                     "GLX_ARB_create_context_robustness is required to "
+                     "enable reset notification");
+        return false;
+    }
+
     switch (attrs->context_api) {
         case WAFFLE_CONTEXT_OPENGL:
             if (wcore_config_attrs_version_ge(attrs, 32) && !dpy->ARB_create_context_profile) {

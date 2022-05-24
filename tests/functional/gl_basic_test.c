@@ -269,6 +269,7 @@ gl_basic_fini(void **state)
         .forward_compatible = false, \
         .debug = false, \
         .robust = false, \
+        .lose_context_on_reset = false, \
         .alpha = false, \
         .expect_error = WAFFLE_NO_ERROR, \
         __VA_ARGS__ \
@@ -284,6 +285,7 @@ struct gl_basic_draw_args__ {
     bool forward_compatible;
     bool debug;
     bool robust;
+    bool lose_context_on_reset;
     bool alpha;
 };
 
@@ -342,6 +344,7 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
     bool context_forward_compatible = args.forward_compatible;
     bool context_debug = args.debug;
     bool context_robust = args.robust;
+    bool lose_context_on_reset = args.lose_context_on_reset;
     bool alpha = args.alpha;
     bool ret;
 
@@ -377,6 +380,10 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
     }
     if (context_robust) {
         config_attrib_list[i++] = WAFFLE_CONTEXT_ROBUST_ACCESS;
+        config_attrib_list[i++] = true;
+    }
+    if (lose_context_on_reset) {
+        config_attrib_list[i++] = WAFFLE_CONTEXT_LOSE_CONTEXT_ON_RESET;
         config_attrib_list[i++] = true;
     }
     config_attrib_list[i++] = WAFFLE_RED_SIZE;
@@ -647,6 +654,16 @@ static void test_gl_basic_##context_api##_robust(void **state)          \
                   .expect_error=WAFFLE_##error);                        \
 }
 
+#define test_XX_lose_context(context_api, waffle_api, error)            \
+static void test_gl_basic_##context_api##_lose_context(void **state)    \
+{                                                                       \
+    gl_basic_draw(state,                                                \
+                  .api=WAFFLE_CONTEXT_##waffle_api,                     \
+                  .lose_context_on_reset=true,                          \
+                  .expect_error=WAFFLE_##error);                        \
+}
+
+
 #define test_glXX(waffle_version, error)                                \
 static void test_gl_basic_gl##waffle_version(void **state)              \
 {                                                                       \
@@ -708,6 +725,29 @@ static void test_gl_basic_gl##waffle_version##_core_robust(void **state) \
                   .robust=true,                                         \
                   .expect_error=WAFFLE_##error);                        \
 }
+
+#define test_glXX_core_lose_context(waffle_version, error)              \
+static void test_gl_basic_gl##waffle_version##_core_lose_context(void **state) \
+{                                                                       \
+    gl_basic_draw(state,                                                \
+                  .api=WAFFLE_CONTEXT_OPENGL,                           \
+                  .version=waffle_version,                              \
+                  .profile=WAFFLE_CONTEXT_CORE_PROFILE,                 \
+                  .lose_context_on_reset=true,                          \
+                  .expect_error=WAFFLE_##error);                        \
+}
+
+#define test_glXX_compat_lose_context(waffle_version, error)              \
+static void test_gl_basic_gl##waffle_version##_compat_lose_context(void **state) \
+{                                                                       \
+    gl_basic_draw(state,                                                \
+                  .api=WAFFLE_CONTEXT_OPENGL,                           \
+                  .version=waffle_version,                              \
+                  .profile=WAFFLE_CONTEXT_COMPATIBILITY_PROFILE,        \
+                  .lose_context_on_reset=true,                          \
+                  .expect_error=WAFFLE_##error);                        \
+}
+
 
 #define test_glXX_compat(waffle_version, error)                         \
 static void test_gl_basic_gl##waffle_version##_compat(void **state)     \
@@ -779,6 +819,7 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gl_rgba),                          \
         unit_test_make(test_gl_basic_gl_fwdcompat),                     \
         unit_test_make(test_gl_basic_gl_debug),                         \
+        unit_test_make(test_gl_basic_gl_lose_context),                  \
         unit_test_make(test_gl_basic_gl_robust),                        \
                                                                         \
         unit_test_make(test_gl_basic_gl10),                             \
@@ -798,6 +839,7 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gl32_core),                        \
         unit_test_make(test_gl_basic_gl32_core_fwdcompat),              \
         unit_test_make(test_gl_basic_gl32_core_debug),                  \
+        unit_test_make(test_gl_basic_gl32_core_lose_context),           \
         unit_test_make(test_gl_basic_gl32_core_robust),                 \
         unit_test_make(test_gl_basic_gl33_core),                        \
         unit_test_make(test_gl_basic_gl40_core),                        \
@@ -811,6 +853,7 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gl32_compat),                      \
         unit_test_make(test_gl_basic_gl32_compat_fwdcompat),            \
         unit_test_make(test_gl_basic_gl32_compat_debug),                \
+        unit_test_make(test_gl_basic_gl32_compat_lose_context),         \
         unit_test_make(test_gl_basic_gl32_compat_robust),               \
         unit_test_make(test_gl_basic_gl33_compat),                      \
         unit_test_make(test_gl_basic_gl40_compat),                      \
@@ -826,6 +869,7 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gles1_fwdcompat),                  \
         unit_test_make(test_gl_basic_gles1_robust),                     \
         unit_test_make(test_gl_basic_gles1_debug),                      \
+        unit_test_make(test_gl_basic_gles1_lose_context),               \
         unit_test_make(test_gl_basic_gles10),                           \
         unit_test_make(test_gl_basic_gles11),                           \
                                                                         \
@@ -834,6 +878,7 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gles2_fwdcompat),                  \
         unit_test_make(test_gl_basic_gles2_debug),                      \
         unit_test_make(test_gl_basic_gles2_robust),                     \
+        unit_test_make(test_gl_basic_gles2_lose_context),               \
         unit_test_make(test_gl_basic_gles20),                           \
                                                                         \
         unit_test_make(test_gl_basic_gles3_rgb),                        \
@@ -841,9 +886,12 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl_basic_gles3_fwdcompat),                  \
         unit_test_make(test_gl_basic_gles3_debug),                      \
         unit_test_make(test_gl_basic_gles3_robust),                     \
+        unit_test_make(test_gl_basic_gles3_lose_context),               \
         unit_test_make(test_gl_basic_gles30),                           \
         unit_test_make(test_gl_basic_gles31),                           \
+        unit_test_make(test_gl_basic_gles31_lose_context),              \
         unit_test_make(test_gl_basic_gles32),                           \
+        unit_test_make(test_gl_basic_gles32_lose_context),              \
                                                                         \
     };                                                                  \
                                                                         \
@@ -878,6 +926,7 @@ test_XX_rgb(gl, OPENGL, NO_ERROR)
 test_XX_rgba(gl, OPENGL, NO_ERROR)
 test_XX_fwdcompat(gl, OPENGL, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gl, OPENGL, NO_ERROR)
+test_XX_lose_context(gl, OPENGL, NO_ERROR)
 test_XX_robust(gl, OPENGL, NO_ERROR)
 
 test_glXX(10, NO_ERROR)
@@ -896,6 +945,7 @@ test_glXX_fwdcompat(31, NO_ERROR)
 test_glXX_core(32, NO_ERROR)
 test_glXX_core_fwdcompat(32, NO_ERROR)
 test_glXX_core_debug(32, NO_ERROR)
+test_glXX_core_lose_context(32, NO_ERROR)
 test_glXX_core_robust(32, NO_ERROR)
 test_glXX_core(33, NO_ERROR)
 test_glXX_core(40, NO_ERROR)
@@ -909,6 +959,7 @@ test_glXX_core(46, NO_ERROR)
 test_glXX_compat(32, NO_ERROR)
 test_glXX_compat_fwdcompat(32, NO_ERROR)
 test_glXX_compat_debug(32, NO_ERROR)
+test_glXX_compat_lose_context(32, NO_ERROR)
 test_glXX_compat_robust(32, NO_ERROR)
 test_glXX_compat(33, NO_ERROR)
 test_glXX_compat(40, NO_ERROR)
@@ -923,6 +974,7 @@ test_XX_rgb(gles1, OPENGL_ES1, NO_ERROR)
 test_XX_rgba(gles1, OPENGL_ES1, NO_ERROR)
 test_XX_fwdcompat(gles1, OPENGL_ES1, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles1, OPENGL_ES1, NO_ERROR)
+test_XX_lose_context(gles1, OPENGL_ES1, NO_ERROR)
 test_XX_robust(gles1, OPENGL_ES1, NO_ERROR)
 test_glesXX(1, 10, NO_ERROR)
 test_glesXX(1, 11, NO_ERROR)
@@ -931,6 +983,7 @@ test_XX_rgb(gles2, OPENGL_ES2, NO_ERROR)
 test_XX_rgba(gles2, OPENGL_ES2, NO_ERROR)
 test_XX_fwdcompat(gles2, OPENGL_ES2, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles2, OPENGL_ES2, NO_ERROR)
+test_XX_lose_context(gles2, OPENGL_ES2, NO_ERROR)
 test_XX_robust(gles2, OPENGL_ES2, NO_ERROR)
 test_glesXX(2, 20, NO_ERROR)
 
@@ -938,6 +991,9 @@ test_XX_rgb(gles3, OPENGL_ES3, NO_ERROR)
 test_XX_rgba(gles3, OPENGL_ES3, NO_ERROR)
 test_XX_fwdcompat(gles3, OPENGL_ES3, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles3, OPENGL_ES3, NO_ERROR)
+test_XX_lose_context(gles3, OPENGL_ES2, NO_ERROR)
+test_XX_lose_context(gles31, OPENGL_ES3, NO_ERROR)
+test_XX_lose_context(gles32, OPENGL_ES3, NO_ERROR)
 test_XX_robust(gles3, OPENGL_ES3, NO_ERROR)
 test_glesXX(3, 30, NO_ERROR)
 test_glesXX(3, 31, NO_ERROR)

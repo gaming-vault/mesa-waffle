@@ -58,6 +58,7 @@ struct wcore_config_attrs {
     bool double_buffered;
     bool sample_buffers;
     bool accum_buffer;
+    bool lose_context_on_reset;
 };
 
 bool

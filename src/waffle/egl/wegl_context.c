@@ -167,6 +167,19 @@ create_real_context(struct wegl_config *config,
         attrib_list[i++] = context_flags;
     }
 
+    if (attrs->lose_context_on_reset) {
+        EGLint strategy;
+        if ((dpy->major_version > 1 || dpy->minor_version >= 5) ||
+            waffle_context_api != WAFFLE_CONTEXT_OPENGL) {
+            strategy = EGL_CONTEXT_OPENGL_RESET_NOTIFICATION_STRATEGY_EXT;
+        } else {
+            assert(waffle_context_api == WAFFLE_CONTEXT_OPENGL);
+            strategy = EGL_CONTEXT_OPENGL_RESET_NOTIFICATION_STRATEGY_KHR;
+        }
+        attrib_list[i++] = strategy;
+        attrib_list[i++] = EGL_LOSE_CONTEXT_ON_RESET_EXT;
+    }
+
     attrib_list[i++] = EGL_NONE;
 
     if (!bind_api(plat, waffle_context_api))
