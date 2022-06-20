@@ -104,6 +104,7 @@ waffle_error_to_string(enum waffle_error e);
 // waffle_enum
 // ---------------------------------------------------------------------------
 
+// clang-format off
 enum waffle_enum {
     // ------------------------------------------------------------------
     // Generic
@@ -179,6 +180,7 @@ enum waffle_enum {
     WAFFLE_WINDOW_HEIGHT                                        = 0x0311,
     WAFFLE_WINDOW_FULLSCREEN                                    = 0x0312,
 };
+// clang-fromat on
 
 const char*
 waffle_enum_to_string(int32_t e);

@@ -258,6 +258,8 @@ gl_basic_fini(void **state)
     return ret ? 0 : -1;
 }
 
+// clang-format off
+
 #define gl_basic_draw(state, ...) \
     \
     gl_basic_draw__(state, (struct gl_basic_draw_args__) { \
@@ -271,6 +273,8 @@ gl_basic_fini(void **state)
         .expect_error = WAFFLE_NO_ERROR, \
         __VA_ARGS__ \
         })
+
+// clang-format on
 
 struct gl_basic_draw_args__ {
     int32_t api;
@@ -597,6 +601,8 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
 // List of tests common to all platforms.
 //
 
+// clang-format off
+
 #define test_XX_rgb(context_api, waffle_api, error)                     \
 static void test_gl_basic_##context_api##_rgb(void **state)             \
 {                                                                       \
@@ -843,6 +849,7 @@ testsuite_##platform(void)                                              \
                                                                         \
     return cmocka_run_group_tests_name(#platform, tests, NULL, NULL);   \
 }
+// clang-format on
 
 //
 // Most of the following tests will return ERROR_UNSUPPORTED_ON_PLATFORM
@@ -864,6 +871,8 @@ testsuite_##platform(void)                                              \
 // - specific version
 //   - all known versions
 //   - no permutation
+//
+// clang-format off
 //
 test_XX_rgb(gl, OPENGL, NO_ERROR)
 test_XX_rgba(gl, OPENGL, NO_ERROR)
@@ -933,7 +942,6 @@ test_XX_robust(gles3, OPENGL_ES3, NO_ERROR)
 test_glesXX(3, 30, NO_ERROR)
 test_glesXX(3, 31, NO_ERROR)
 test_glesXX(3, 32, NO_ERROR)
-
 
 #ifdef WAFFLE_HAS_CGL
 
@@ -1058,6 +1066,8 @@ removeXcodeArgs(int *argc, char **argv)
 }
 
 #endif // __APPLE__
+
+// clang-format on
 
 static const char *usage_message =
     "Usage:\n"
