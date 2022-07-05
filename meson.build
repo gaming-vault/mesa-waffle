@@ -107,7 +107,7 @@ else
     'wayland-egl', version : '>= 9.1', required : get_option('wayland'),
   )
   dep_wayland_scanner = dependency(
-    'wayland-scanner', version : '>= 1.15', required : get_option('wayland'),
+    'wayland-scanner', version : '>= 1.15', required : get_option('wayland'), native: true,
   )
   if dep_wayland_scanner.found()
     prog_wayland_scanner = find_program(dep_wayland_scanner.get_pkgconfig_variable('wayland_scanner'))
