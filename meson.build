@@ -154,24 +154,24 @@ install_data('shell-completion/zsh/_wflinfo', install_dir : zshcompletiondir)
 
 # Set pre-processor flags
 if build_wgl
-    add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c'])
 elif build_cgl
     add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'obj'])
 else
   if build_x11_egl
-    add_project_arguments('-DWAFFLE_HAS_X11_EGL', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_X11_EGL', language : ['c'])
   endif
   if build_glx
-    add_project_arguments('-DWAFFLE_HAS_GLX', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_GLX', language : ['c'])
   endif
   if build_wayland
-    add_project_arguments('-DWAFFLE_HAS_WAYLAND', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_WAYLAND', language : ['c'])
   endif
   if build_gbm
-    add_project_arguments('-DWAFFLE_HAS_GBM', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_GBM', language : ['c'])
   endif
   if build_surfaceless
-    add_project_arguments('-DWAFFLE_HAS_SURFACELESS_EGL', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_SURFACELESS_EGL', language : ['c'])
   endif
 endif
 
@@ -184,7 +184,7 @@ if cc.get_argument_syntax() == 'gcc'
       }''',
       args : '-Werror',
       name : 'Thread Local Storage')
-    add_project_arguments('-DWAFFLE_HAS_TLS', language : ['c', 'cpp'])
+    add_project_arguments('-DWAFFLE_HAS_TLS', language : ['c'])
 
     if cc.compiles('''
         static __thread int x __attribute__((tls_model("initial-exec")));
@@ -194,11 +194,11 @@ if cc.get_argument_syntax() == 'gcc'
         }''',
         args : '-Werror',
         name : 'TLS model "Initial Exec"')
-      add_project_arguments('-DWAFFLE_HAS_TLS_MODEL_INITIAL_EXEC', language : ['c', 'cpp'])
+      add_project_arguments('-DWAFFLE_HAS_TLS_MODEL_INITIAL_EXEC', language : ['c'])
     endif
   endif
 
-  add_project_arguments('-D_XOPEN_SOURCE=700', language : ['c', 'cpp'])
+  add_project_arguments('-D_XOPEN_SOURCE=700', language : ['c'])
 
   add_project_arguments(
     cc.get_supported_arguments([
@@ -216,12 +216,12 @@ if cc.get_argument_syntax() == 'gcc'
       '-Wsuggest-attribute=format',
       '-Wwrite-strings',
     ]),
-    language : ['c', 'cpp'],
+    language : ['c'],
   )
 
   if host_machine.system() == 'windows'
     if cc.has_argument('-static-libgcc')
-      add_project_link_arguments('-static-libgcc', language : ['c', 'cpp'])
+      add_project_link_arguments('-static-libgcc', language : ['c'])
     endif
   endif
   api_c_args = [

@@ -201,7 +201,6 @@ libwaffle = library(
   [files_libwaffle, waffle_config_h],
   include_directories : [include_libwaffle, inc_waffle, inc_include],
   c_args : api_c_args,
-  cpp_args : api_c_args,
   dependencies : deps_for_waffle,
   soversion : host_machine.system() != 'windows' ? '0' : '',
   version : _ver,
@@ -257,7 +256,6 @@ if get_option('build-tests')
       [files_libwaffle, waffle_config_h],
       include_directories : [include_libwaffle, inc_waffle, inc_include],
       c_args : api_c_args,
-      cpp_args : api_c_args,
       dependencies : deps_for_waffle,
     )
   else
@@ -272,7 +270,6 @@ if get_option('build-tests')
         'core/@0@_unittest.c'.format(t),
         include_directories : [inc_waffle, inc_include],
         c_args : api_c_args,
-        cpp_args : api_c_args,
         dependencies : [dep_cmocka, idep_threads],
         link_with : testwaffle,
       ),
