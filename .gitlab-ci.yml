@@ -143,8 +143,7 @@ pages:
   - cp -r files public
   - git checkout origin/master
   - git log --oneline -1
-  - cd www
-  - cp -r *.jpg *.html *.css ../public
+  - cp -r www public
   artifacts:
     paths:
     - public
