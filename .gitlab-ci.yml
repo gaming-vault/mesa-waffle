@@ -140,7 +140,7 @@ pages:
   - mkdir public
   - git checkout origin/website
   - git log --oneline -1
-  - cp -r files man public
+  - cp -r files public
   - git checkout origin/master
   - git log --oneline -1
   - cd www
