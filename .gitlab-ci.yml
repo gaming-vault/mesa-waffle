@@ -31,7 +31,7 @@ container:
   variables:
     # no need to pull the whole repo to build the container image
     GIT_STRATEGY: none
-   
+
     # clang-format-7 requires git, yet it's missing in the packaging
     FDO_DISTRIBUTION_PACKAGES: >
       bash-completion
@@ -75,7 +75,7 @@ clang-format:
 
 # BUILD
 .build:
-  extends: 
+  extends:
     - .ci-run-policy
     - .fdo.container-build@debian
   stage: build
@@ -84,7 +84,7 @@ clang-format:
   image: "$CI_REGISTRY_IMAGE/debian/$FDO_DISTRIBUTION_VERSION:$FDO_DISTRIBUTION_TAG"
   needs:
     - container
-    
+
 
 meson:
   extends:
