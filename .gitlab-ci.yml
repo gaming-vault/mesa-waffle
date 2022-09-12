@@ -143,15 +143,14 @@ pages:
   - cp -r files public
   - git checkout origin/master
   - git log --oneline -1
-  - cp -r www public
+  - cp -r doc/release-notes www public
   artifacts:
     paths:
     - public
   only:
     refs:
       - master
-# TODO: Trigger pages only when the `www` directory changes. But, with this
-# `changes` code, it never triggers the job.
-#    changes:
-#      - www/**
+    changes:
+      - doc/release-notes/**/*
+      - www/**/*
 
