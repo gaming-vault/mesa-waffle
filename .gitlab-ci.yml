@@ -152,6 +152,7 @@ pages:
     refs:
       - master
     changes:
+      - .gitlab-ci.yml
       - doc/release-notes/**/*
       - www/**/*
 
