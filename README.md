@@ -17,8 +17,8 @@ that trace on a different system.
 For more information, visit to Waffle's website.
 
 
-[Piglit]: http://piglit.freedesktop.org
-[APITrace]: http://github.com/apitrace/apitrace#readme
+[Piglit]: https://piglit.freedesktop.org
+[APITrace]: https://github.com/apitrace/apitrace#readme
 
 
 # Links
@@ -28,7 +28,7 @@ For more information, visit to Waffle's website.
 - issue-tracker:  https://gitlab.freedesktop.org/mesa/waffle/issues
 - website:        https://waffle.freedesktop.org/
 - mailing-list:   waffle@lists.freedesktop.org
-- license:        BSD [http://www.opensource.org/licenses/bsd-license.php]
+- license:        BSD [https://www.opensource.org/licenses/bsd-license.php]
 - maintainer:     Emil Velikov <emil.l.velikov@gmail.com>
 
 
@@ -125,11 +125,11 @@ Install 'Visual C++' feature.
 
 Download and install the latest version CMake from the official website:
 
-    http://cmake.org/
+    https://cmake.org/
 
 Download OpenGL Core API and Extension Header Files.
 
-    http://www.opengl.org/registry/#headers
+    https://www.opengl.org/registry/#headers
 
 Copy the header files to MSVC.
 
@@ -361,7 +361,7 @@ On mac there is an xcode backend for meson, but it is not very mature and is
 not recommended.
 
 To cross compile pass the location of a cross file, as described
-[here](http://mesonbuild.com/Cross-compilation.html).
+[here](https://mesonbuild.com/Cross-compilation.html).
 
 If you want to build tests and don't have cmocka installed, meson will download
 and build cmocka for you while building the rest of waffle. This works on

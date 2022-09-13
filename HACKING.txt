@@ -148,4 +148,4 @@ that new code be licensed under one of the following licenses: BSD, MIT.
 References
 ----------
 [DCO-1.1] "Developer's Certificate of Origin 1.1".
-    (http://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/Documentation/SubmittingPatches?id=v3.15#n332)
+    (https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/Documentation/SubmittingPatches?id=v3.15#n332)
