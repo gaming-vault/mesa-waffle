@@ -4,7 +4,7 @@ Versioning Scheme
 Waffle's version numbering scheme follows the rules [1] set by the Apache Portable Runtime Project, which are
 reproduced [2] below. The scheme allows multiple versions of a library and its headers to be installed in parallel.
 
-[1] http://apr.apache.org/versioning.html
+[1] https://apr.apache.org/versioning.html
 [2] Downloaded on 2012-08-19 and converted from html to text with `html2text -width 120 -style pretty -nobs`.
 
 -----------------------------------------------------------------------------------------------------------------------
@@ -366,7 +366,7 @@ Miscellaneous        Source Compatibility
                           to use the above definitions of versioning. This is quite fine, and those
                           libraries can simply reference this document. Its canonical location is:
 
-                               http://apr.apache.org/versioning.html
+                               https://apr.apache.org/versioning.html
 
 
 
