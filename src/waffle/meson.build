@@ -239,7 +239,7 @@ pkg.generate(
   description : 'A library for selecting an OpenGL API and windows system at runtime.',
 )
 
-if meson.version().version_compare('>= 0.50')
+if host_machine.system() == 'windows'
   cmake = import('cmake')
   cmake.write_basic_package_version_file(
     name : 'Waffle',
