@@ -28,7 +28,7 @@
 # Runtime Project.  The scheme allows multiple versions of a library and its
 # headers to be installed in parallel.
 #
-# [1] http://apr.apache.org/versioning.html
+# [1] https://apr.apache.org/versioning.html
 #
 
 #

@@ -216,7 +216,7 @@ if (MINGW)
         endif ()
 endif ()
 
-# See http://www.vtk.org/Wiki/CMake:CPackPackageGenerators
+# See https://www.vtk.org/Wiki/CMake:CPackPackageGenerators
 if (WIN32)
         set (CPACK_GENERATOR "ZIP")
 else ()

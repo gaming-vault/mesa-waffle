@@ -76,7 +76,7 @@ if (NOT MSVC)
     endif()
 else()
    # XXX: and update the threads code
-   # http://msdn.microsoft.com/en-us/library/aa383745.aspx
+   # https://msdn.microsoft.com/en-us/library/aa383745.aspx
     if(CMAKE_GENERATOR_TOOLSET MATCHES "_xp$")
         # Windows XP
         add_definitions(-D_WIN32_WINNT=0x0501 -DWINVER=0x0501)
@@ -89,7 +89,7 @@ else()
     add_definitions(-D_CRT_NONSTDC_NO_WARNINGS -D_CRT_SECURE_NO_WARNINGS)
 
     # Use static runtime
-    # http://www.cmake.org/Wiki/CMake_FAQ#How_can_I_build_my_MSVC_application_with_a_static_runtime.3F
+    # https://www.cmake.org/Wiki/CMake_FAQ#How_can_I_build_my_MSVC_application_with_a_static_runtime.3F
     foreach(flag_var
         CMAKE_C_FLAGS CMAKE_C_FLAGS_DEBUG CMAKE_C_FLAGS_RELEASE CMAKE_C_FLAGS_MINSIZEREL CMAKE_C_FLAGS_RELWITHDEBINFO
     )
