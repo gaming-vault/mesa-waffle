@@ -45,7 +45,5 @@ if not build_nacl
     install : true,
   )
 
-  if meson.version().version_compare('>= 0.46.0')
-    meson.override_find_program('wflinfo', wflinfo)
-  endif
+  meson.override_find_program('wflinfo', wflinfo)
 endif
