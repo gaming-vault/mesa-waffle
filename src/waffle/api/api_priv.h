@@ -32,9 +32,9 @@
 
 // WAFFLE_API - Declare that a symbol is in Waffle's public API.
 //
-// See "GCC Wiki - Visibility". (http://gcc.gnu.org/wiki/Visibility).
+// See "GCC Wiki - Visibility". (https://gcc.gnu.org/wiki/Visibility).
 // See "How to Write Shared Libraries. Ulrich Drepper.
-//       (http://www.akkadia.org/drepper/dsohowto.pdf).
+//       (https://www.akkadia.org/drepper/dsohowto.pdf).
 //
 // TODO: Implement WAFFLE_API for Apple.
 //

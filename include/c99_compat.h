@@ -57,7 +57,7 @@
 /*
  * C99 string manipulation functions - snprintf, strcasecmp
  *
- * http://stackoverflow.com/questions/2915672/snprintf-and-visual-studio-2010
+ * https://stackoverflow.com/questions/2915672/snprintf-and-visual-studio-2010
  */
 #if defined(_MSC_VER)
 #include <stdarg.h> // for va_start, va_end

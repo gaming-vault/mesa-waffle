@@ -43,10 +43,10 @@ static tss_t wcore_tinfo_key;
 /// Drepper [2].
 ///
 /// [1] GCC 4.7.0 Manual, 6.59 Thread-Local Storage.
-///     http://gcc.gnu.org/onlinedocs/gcc-4.7.0/gcc/Thread_002dLocal.html
+///     https://gcc.gnu.org/onlinedocs/gcc-4.7.0/gcc/Thread_002dLocal.html
 ///
 /// [2] Ulrich Drepper. "Elf Handling For Thread Local Storage".
-///     http://people.redhat.com/drepper/tls.pdf
+///     https://people.redhat.com/drepper/tls.pdf
 static __thread struct wcore_tinfo wcore_tinfo
 #ifdef WAFFLE_HAS_TLS_MODEL_INITIAL_EXEC
     __attribute__((tls_model("initial-exec")))
@@ -119,7 +119,7 @@ wcore_tinfo_init(struct wcore_tinfo *tinfo)
     // destruction.
 
     // With C11 threads call_once "can never fail"...
-    // http://open-std.org/twiki/pub/WG14/DefectReports/n1654.htm
+    // https://www.open-std.org/JTC1/SC22/WG14/www/docs/n1654.htm
     call_once(&wcore_tinfo_once, wcore_tinfo_key_create);
 #endif
 
@@ -138,7 +138,7 @@ wcore_tinfo_get(void)
     struct wcore_tinfo *tinfo;
 
     // With C11 threads call_once "can never fail"...
-    // http://open-std.org/twiki/pub/WG14/DefectReports/n1654.htm
+    // https://www.open-std.org/JTC1/SC22/WG14/www/docs/n1654.htm
     call_once(&wcore_tinfo_once, wcore_tinfo_key_create);
 
     tinfo = tss_get(wcore_tinfo_key);
