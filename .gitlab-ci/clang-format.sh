@@ -31,7 +31,7 @@ branch="${CI_MERGE_REQUEST_DIFF_BASE_SHA-}"
 
 # Older versions of clang-format like 6 and 7 print an annoying message.
 # "no modified files to format". Newer ones like 12 (earlier?), do not.
-formatting_changes=$(git-clang-format-7 --binary "clang-format-7" --commit "$remote_prefix$branch" -q --diff | grep -v "no modified files to format" || true)
+formatting_changes=$(git-clang-format --commit "$remote_prefix$branch" -q --diff | grep -v "no modified files to format" || true)
 [[ "$formatting_changes" ]] || exit 0
 
 echo "ERROR: Formatting issues detected"

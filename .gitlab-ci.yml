@@ -1,7 +1,7 @@
 variables:
   FDO_UPSTREAM_REPO: mesa/waffle
-  FDO_DISTRIBUTION_TAG: '2021-07-26'
-  FDO_DISTRIBUTION_VERSION: 'buster-slim'
+  FDO_DISTRIBUTION_TAG: '2022-09-13'
+  FDO_DISTRIBUTION_VERSION: 'bullseye-slim'
 
 include:
   - project: 'freedesktop/ci-templates'
@@ -32,11 +32,11 @@ container:
     # no need to pull the whole repo to build the container image
     GIT_STRATEGY: none
 
-    # clang-format-7 requires git, yet it's missing in the packaging
+    # clang-format requires git, yet it's missing in the packaging
     FDO_DISTRIBUTION_PACKAGES: >
       bash-completion
       ca-certificates
-      clang-format-7
+      clang-format
       cmake
       docbook-xsl
       docbook-xml
@@ -45,12 +45,13 @@ container:
       git
       libcmocka-dev
       libdrm-dev
-      libegl1-mesa-dev
+      libegl-dev
       libgbm-dev
-      libgl1-mesa-dev
+      libgl-dev
+      libgles-dev
+      libglx-dev
       libwayland-dev
-      libx11-dev
-      libxcb1-dev
+      libx11-xcb-dev
       make
       meson
       mingw-w64
