@@ -138,7 +138,7 @@ pages:
   - apk add --no-cache git git-lfs
   - git lfs install
   - mkdir public
-  - git checkout origin/website
+  - git checkout origin/tarballs
   - git log --oneline -1
   - cp -r files public
   - git checkout origin/master
