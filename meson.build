@@ -30,7 +30,7 @@ project(
   ['c'],
   version : '1.7.90',
   license : 'BSD2',
-  meson_version : '>= 0.51',
+  meson_version : '>= 0.53',
   # ubproject cmocka throws a Wclobbered ... make this a level=2 once it's fixed
   default_options : ['c_std=c99', 'warning_level=1', 'buildtype=debugoptimized'],
 )
@@ -153,25 +153,33 @@ endif
 zshcompletiondir = join_paths(get_option('datadir'), 'zsh/site-functions')
 install_data('shell-completion/zsh/_wflinfo', install_dir : zshcompletiondir)
 
+backends = ''
 # Set pre-processor flags
 if build_wgl
+    backends += ' wgl'
     add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c'])
 elif build_cgl
+    backends += ' cgl'
     add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'obj'])
 else
   if build_x11_egl
+    backends += ' x11_egl'
     add_project_arguments('-DWAFFLE_HAS_X11_EGL', language : ['c'])
   endif
   if build_glx
+    backends += ' glx'
     add_project_arguments('-DWAFFLE_HAS_GLX', language : ['c'])
   endif
   if build_wayland
+    backends += ' wayland'
     add_project_arguments('-DWAFFLE_HAS_WAYLAND', language : ['c'])
   endif
   if build_gbm
+    backends += ' gbm'
     add_project_arguments('-DWAFFLE_HAS_GBM', language : ['c'])
   endif
   if build_surfaceless
+    backends += ' surfaceless'
     add_project_arguments('-DWAFFLE_HAS_SURFACELESS_EGL', language : ['c'])
   endif
 endif
@@ -264,3 +272,12 @@ endif
 if get_option('build-examples')
   subdir('examples')
 endif
+
+summary({
+  'Installation prefix': get_option('prefix'),
+  'Enabled backends': backends,
+  'Build tests': get_option('build-tests'),
+  'Build man pages': get_option('build-manpages'),
+  'Build html docs': get_option('build-htmldocs'),
+  'Build examples': get_option('build-examples'),
+}, bool_yn: true)
