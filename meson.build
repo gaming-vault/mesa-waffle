@@ -1,5 +1,6 @@
 # Copyright © 2017 Dylan Baker
 # Copyright © 2018-2019 Intel Corporation
+# Copyright © 2022 Emil Velikov
 #
 # All rights reserved.
 #
@@ -28,8 +29,8 @@ project(
   'waffle',
   ['c'],
   version : '1.7.0',
-  license : 'BSD2', 
-  meson_version : '>= 0.49',
+  license : 'BSD2',
+  meson_version : '>= 0.51',
   # ubproject cmocka throws a Wclobbered ... make this a level=2 once it's fixed
   default_options : ['c_std=c99', 'warning_level=1', 'buildtype=debugoptimized'],
 )
@@ -106,7 +107,7 @@ else
     'wayland-client', version : '>= 1.10', required : get_option('wayland'),
   )
   if dep_wayland_client.found()
-    wayland_core_xml = join_paths(dep_wayland_client.get_pkgconfig_variable('pkgdatadir'),
+    wayland_core_xml = join_paths(dep_wayland_client.get_variable(pkgconfig: 'pkgdatadir'),
     'wayland.xml')
   endif
   dep_wayland_egl = dependency(
@@ -116,13 +117,13 @@ else
     'wayland-scanner', version : '>= 1.15', required : get_option('wayland'),
   )
   if dep_wayland_scanner.found()
-    prog_wayland_scanner = find_program(dep_wayland_scanner.get_pkgconfig_variable('wayland_scanner'))
+    prog_wayland_scanner = find_program(dep_wayland_scanner.get_variable(pkgconfig: 'wayland_scanner'))
   endif
   dep_wayland_proto = dependency(
     'wayland-protocols', version  : '>= 1.12', required : get_option('wayland'),
   )
   if dep_wayland_proto.found()
-    wayland_xdg_shell_xml = join_paths(dep_wayland_proto.get_pkgconfig_variable('pkgdatadir'),
+    wayland_xdg_shell_xml = join_paths(dep_wayland_proto.get_variable(pkgconfig: 'pkgdatadir'),
     'stable/xdg-shell/xdg-shell.xml')
   endif
   build_wayland = dep_egl.found() and dep_wayland_client.found() and dep_wayland_egl.found() and dep_wayland_scanner.found() and dep_wayland_proto.found()
@@ -141,12 +142,12 @@ dep_bash = dependency('bash-completion', required : false)
 bashcompletiondir = ''
 if dep_bash.found()
   prefixdir = get_option('prefix')
-  bash_prefix = dep_bash.get_pkgconfig_variable('prefix')
+  bash_prefix = dep_bash.get_variable(pkgconfig: 'prefix')
   if prefixdir != bash_prefix
     warning('User provided prefix \'@0@\' differs from bash-completion one \'@1@\'. '
             .format(prefixdir, bash_prefix) + 'Disabling completion.')
   else
-    bashcompletiondir = dep_bash.get_pkgconfig_variable('completionsdir')
+    bashcompletiondir = dep_bash.get_variable(pkgconfig: 'completionsdir')
   endif
 else
   bashcompletiondir = join_paths(get_option('datadir'), 'bash-completion/completions')
