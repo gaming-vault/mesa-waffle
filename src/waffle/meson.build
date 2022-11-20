@@ -160,7 +160,6 @@ if build_wgl
     'wgl/wgl_context.c',
     'wgl/wgl_display.c',
     'wgl/wgl_dl.c',
-    'wgl/wgl_error.c',
     'wgl/wgl_platform.c',
     'wgl/wgl_window.c',
   )
