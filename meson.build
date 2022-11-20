@@ -183,28 +183,6 @@ else
 endif
 
 if cc.get_argument_syntax() == 'gcc'
-  if cc.compiles('''
-      static __thread int x;
-      int main() {
-        x = 42;
-        return x;
-      }''',
-      args : '-Werror',
-      name : 'Thread Local Storage')
-    add_project_arguments('-DWAFFLE_HAS_TLS', language : ['c'])
-
-    if cc.compiles('''
-        static __thread int x __attribute__((tls_model("initial-exec")));
-        int main() {
-          x = 42;
-          return x;
-        }''',
-        args : '-Werror',
-        name : 'TLS model "Initial Exec"')
-      add_project_arguments('-DWAFFLE_HAS_TLS_MODEL_INITIAL_EXEC', language : ['c'])
-    endif
-  endif
-
   add_project_arguments('-D_XOPEN_SOURCE=700', language : ['c'])
 
   add_project_arguments(
@@ -226,7 +204,30 @@ if cc.get_argument_syntax() == 'gcc'
     language : ['c'],
   )
 
-  if host_machine.system() == 'windows'
+  # Closest thing we can get to a mingw check
+  if host_machine.system() != 'windows'
+    if cc.compiles('''
+        static __thread int x;
+        int main() {
+          x = 42;
+          return x;
+        }''',
+        args : '-Werror',
+        name : 'Thread Local Storage')
+      add_project_arguments('-DWAFFLE_HAS_TLS', language : ['c'])
+    endif
+
+    if cc.compiles('''
+        static __thread int x __attribute__((tls_model("initial-exec")));
+        int main() {
+          x = 42;
+          return x;
+        }''',
+        args : '-Werror',
+        name : 'TLS model "Initial Exec"')
+      add_project_arguments('-DWAFFLE_HAS_TLS_MODEL_INITIAL_EXEC', language : ['c'])
+    endif
+  else
     if cc.has_argument('-static-libgcc')
       add_project_link_arguments('-static-libgcc', language : ['c'])
     endif
