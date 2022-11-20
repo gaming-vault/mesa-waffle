@@ -34,7 +34,6 @@
 #include "wgl_config.h"
 #include "wgl_context.h"
 #include "wgl_display.h"
-#include "wgl_error.h"
 #include "wgl_platform.h"
 #include "wgl_window.h"
 
