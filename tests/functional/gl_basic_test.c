@@ -1084,7 +1084,7 @@ static const char *usage_message =
 #endif
 
 #if defined(__GNUC__)
-#define PRINTFLIKE(f, a) __attribute__((__format__(__printf__, f, a)))
+#define PRINTFLIKE(f, a) __attribute__((format(gnu_printf, f, a)))
 #else
 #define PRINTFLIKE(f, a)
 #endif
@@ -1106,7 +1106,10 @@ static const struct option get_opts[] = {
     { .name = "help",           .has_arg = no_argument,           .val = OPT_HELP },
 };
 
-static void NORETURN PRINTFLIKE(1, 2) usage_error_printf(const char *fmt, ...)
+// clang-format off
+static void NORETURN PRINTFLIKE(1, 2)
+usage_error_printf(const char *fmt, ...)
+// clang-format on
 {
     fprintf(stderr, "gl_basic_test usage error: ");
 
