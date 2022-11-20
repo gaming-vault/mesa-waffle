@@ -140,7 +140,7 @@ strneq(const char *a, const char *b, size_t n)
 #endif
 
 #if defined(__GNUC__)
-#define PRINTFLIKE(f, a) __attribute__((__format__(__printf__, f, a)))
+#define PRINTFLIKE(f, a) __attribute__((format(gnu_printf, f, a)))
 #else
 #define PRINTFLIKE(f, a)
 #endif
@@ -173,7 +173,10 @@ write_usage_and_exit(FILE *f, int exit_code)
     exit(exit_code);
 }
 
-static void NORETURN PRINTFLIKE(1, 2) usage_error_printf(const char *fmt, ...)
+// clang-format off
+static void NORETURN PRINTFLIKE(1, 2)
+usage_error_printf(const char *fmt, ...)
+// clang-format on
 {
     fprintf(stderr, "Wflinfo usage error: ");
 
