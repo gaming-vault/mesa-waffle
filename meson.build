@@ -126,10 +126,17 @@ else
 
   # We're interested only in the headers provided
   # FINISHME: make x11_xcb compile-only dependency
-  _include_deps = [ dep_gl, dep_drm, dep_egl, dep_gbm, dep_wayland_client, dep_wayland_egl ]
+  _include_deps = [
+    ['gl', dep_gl],
+    ['drm', dep_drm],
+    ['egl', dep_egl],
+    ['gbm', dep_gbm],
+    ['wayland_client', dep_wayland_client],
+    ['wayland_egl', dep_wayland_egl],
+  ]
   foreach d : _include_deps
-    if d.found()
-      d = d.partial_dependency(compile_args : true)
+    if d[1].found()
+      set_variable('dep_' + d[0], d[1].partial_dependency(compile_args : true))
     endif
   endforeach
 endif
