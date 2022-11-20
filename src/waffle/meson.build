@@ -1,5 +1,6 @@
 # Copyright © 2017 Dylan Baker
 # Copyright © 2018-2019 Intel Corporation
+# Copyright © 2022-2023 Emil Velikov
 #
 # All rights reserved.
 #
@@ -205,6 +206,7 @@ libwaffle = library(
   c_args : api_c_args,
   cpp_args : api_c_args,
   dependencies : deps_for_waffle,
+  name_prefix : host_machine.system() != 'windows' ? 'lib' : '',
   soversion : host_machine.system() != 'windows' ? '0' : '',
   version : _ver,
   install : true,
