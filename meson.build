@@ -106,10 +106,6 @@ else
   dep_wayland_client = dependency(
     'wayland-client', version : '>= 1.10', required : get_option('wayland'),
   )
-  if dep_wayland_client.found()
-    wayland_core_xml = join_paths(dep_wayland_client.get_variable(pkgconfig: 'pkgdatadir'),
-    'wayland.xml')
-  endif
   dep_wayland_egl = dependency(
     'wayland-egl', version : '>= 9.1', required : get_option('wayland'),
   )
@@ -118,6 +114,8 @@ else
   )
   if dep_wayland_scanner.found()
     prog_wayland_scanner = find_program(dep_wayland_scanner.get_variable(pkgconfig: 'wayland_scanner'))
+    wayland_core_xml = join_paths(dep_wayland_scanner.get_variable(pkgconfig: 'pkgdatadir'),
+    'wayland.xml')
   endif
   dep_wayland_proto = dependency(
     'wayland-protocols', version  : '>= 1.12', required : get_option('wayland'),
