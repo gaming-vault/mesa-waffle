@@ -610,21 +610,19 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
 
 // clang-format off
 
-#define test_XX_rgb(context_api, waffle_api, error)                     \
-static void test_##context_api##_rgb(void **state)             \
+#define test_rgb(waffle_api)                                            \
+static void waffle_api##_rgb(void **state)                              \
 {                                                                       \
     gl_basic_draw(state,                                                \
-                  .api=WAFFLE_CONTEXT_##waffle_api,                     \
-                  .expect_error=WAFFLE_##error);                        \
+                  .api=WAFFLE_CONTEXT_##waffle_api);                    \
 }
 
-#define test_XX_rgba(context_api, waffle_api, error)                    \
-static void test_##context_api##_rgba(void **state)            \
+#define test_rgba(waffle_api)                                           \
+static void waffle_api##_rgba(void **state)                             \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
-                  .alpha=true,                                          \
-                  .expect_error=WAFFLE_##error);                        \
+                  .alpha=true);                                         \
 }
 
 #define test_XX_fwdcompat(context_api, waffle_api, error)               \
@@ -815,8 +813,9 @@ testsuite_##platform(void)                                              \
 {                                                                       \
     const struct CMUnitTest tests[] = {                                 \
                                                                         \
-        unit_test_make(test_gl_rgb),                           \
-        unit_test_make(test_gl_rgba),                          \
+        unit_test_make(OPENGL_rgb),                                     \
+        unit_test_make(OPENGL_rgba),                                    \
+                                                                        \
         unit_test_make(test_gl_fwdcompat),                     \
         unit_test_make(test_gl_debug),                         \
         unit_test_make(test_gl_lose_context),                  \
@@ -864,8 +863,9 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gl45_compat),                      \
         unit_test_make(test_gl46_compat),                      \
                                                                         \
-        unit_test_make(test_gles1_rgb),                        \
-        unit_test_make(test_gles1_rgba),                       \
+        unit_test_make(OPENGL_ES1_rgb),                                 \
+        unit_test_make(OPENGL_ES1_rgba),                                \
+                                                                        \
         unit_test_make(test_gles1_fwdcompat),                  \
         unit_test_make(test_gles1_robust),                     \
         unit_test_make(test_gles1_debug),                      \
@@ -873,16 +873,18 @@ testsuite_##platform(void)                                              \
         unit_test_make(test_gles10),                           \
         unit_test_make(test_gles11),                           \
                                                                         \
-        unit_test_make(test_gles2_rgb),                        \
-        unit_test_make(test_gles2_rgba),                       \
+        unit_test_make(OPENGL_ES2_rgb),                                 \
+        unit_test_make(OPENGL_ES2_rgba),                                \
+                                                                        \
         unit_test_make(test_gles2_fwdcompat),                  \
         unit_test_make(test_gles2_debug),                      \
         unit_test_make(test_gles2_robust),                     \
         unit_test_make(test_gles2_lose_context),               \
         unit_test_make(test_gles20),                           \
                                                                         \
-        unit_test_make(test_gles3_rgb),                        \
-        unit_test_make(test_gles3_rgba),                       \
+        unit_test_make(OPENGL_ES3_rgb),                                 \
+        unit_test_make(OPENGL_ES3_rgba),                                \
+                                                                        \
         unit_test_make(test_gles3_fwdcompat),                  \
         unit_test_make(test_gles3_debug),                      \
         unit_test_make(test_gles3_robust),                     \
@@ -922,8 +924,13 @@ testsuite_##platform(void)                                              \
 //
 // clang-format off
 //
-test_XX_rgb(gl, OPENGL, NO_ERROR)
-test_XX_rgba(gl, OPENGL, NO_ERROR)
+
+
+// OPENGL, no profile
+
+test_rgb(OPENGL)
+test_rgba(OPENGL)
+
 test_XX_fwdcompat(gl, OPENGL, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gl, OPENGL, NO_ERROR)
 test_XX_lose_context(gl, OPENGL, NO_ERROR)
@@ -970,8 +977,11 @@ test_glXX_compat(44, NO_ERROR)
 test_glXX_compat(45, NO_ERROR)
 test_glXX_compat(46, NO_ERROR)
 
-test_XX_rgb(gles1, OPENGL_ES1, NO_ERROR)
-test_XX_rgba(gles1, OPENGL_ES1, NO_ERROR)
+// OPENGL_ES1
+
+test_rgb(OPENGL_ES1)
+test_rgba(OPENGL_ES1)
+
 test_XX_fwdcompat(gles1, OPENGL_ES1, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles1, OPENGL_ES1, NO_ERROR)
 test_XX_lose_context(gles1, OPENGL_ES1, NO_ERROR)
@@ -979,16 +989,22 @@ test_XX_robust(gles1, OPENGL_ES1, NO_ERROR)
 test_glesXX(1, 10, NO_ERROR)
 test_glesXX(1, 11, NO_ERROR)
 
-test_XX_rgb(gles2, OPENGL_ES2, NO_ERROR)
-test_XX_rgba(gles2, OPENGL_ES2, NO_ERROR)
+// OPENGL_ES2
+
+test_rgb(OPENGL_ES2)
+test_rgba(OPENGL_ES2)
+
 test_XX_fwdcompat(gles2, OPENGL_ES2, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles2, OPENGL_ES2, NO_ERROR)
 test_XX_lose_context(gles2, OPENGL_ES2, NO_ERROR)
 test_XX_robust(gles2, OPENGL_ES2, NO_ERROR)
 test_glesXX(2, 20, NO_ERROR)
 
-test_XX_rgb(gles3, OPENGL_ES3, NO_ERROR)
-test_XX_rgba(gles3, OPENGL_ES3, NO_ERROR)
+// OPENGL_ES3
+
+test_rgb(OPENGL_ES3)
+test_rgba(OPENGL_ES3)
+
 test_XX_fwdcompat(gles3, OPENGL_ES3, ERROR_BAD_ATTRIBUTE)
 test_XX_debug(gles3, OPENGL_ES3, NO_ERROR)
 test_XX_lose_context(gles3, OPENGL_ES2, NO_ERROR)
