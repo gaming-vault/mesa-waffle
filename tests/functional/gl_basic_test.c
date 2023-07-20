@@ -266,12 +266,12 @@ gl_basic_fini(void **state)
         .api = 0, \
         .version = WAFFLE_DONT_CARE, \
         .profile = WAFFLE_DONT_CARE, \
+        .expect_error = WAFFLE_NO_ERROR, \
         .forward_compatible = false, \
         .debug = false, \
         .robust = false, \
         .lose_context_on_reset = false, \
         .alpha = false, \
-        .expect_error = WAFFLE_NO_ERROR, \
         __VA_ARGS__ \
         })
 
