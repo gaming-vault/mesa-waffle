@@ -611,7 +611,7 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
 // clang-format off
 
 #define test_XX_rgb(context_api, waffle_api, error)                     \
-static void test_gl_basic_##context_api##_rgb(void **state)             \
+static void test_##context_api##_rgb(void **state)             \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -619,7 +619,7 @@ static void test_gl_basic_##context_api##_rgb(void **state)             \
 }
 
 #define test_XX_rgba(context_api, waffle_api, error)                    \
-static void test_gl_basic_##context_api##_rgba(void **state)            \
+static void test_##context_api##_rgba(void **state)            \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -628,7 +628,7 @@ static void test_gl_basic_##context_api##_rgba(void **state)            \
 }
 
 #define test_XX_fwdcompat(context_api, waffle_api, error)               \
-static void test_gl_basic_##context_api##_fwdcompat(void **state)       \
+static void test_##context_api##_fwdcompat(void **state)       \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -637,7 +637,7 @@ static void test_gl_basic_##context_api##_fwdcompat(void **state)       \
 }
 
 #define test_XX_debug(context_api, waffle_api, error)                   \
-static void test_gl_basic_##context_api##_debug(void **state)           \
+static void test_##context_api##_debug(void **state)           \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -646,7 +646,7 @@ static void test_gl_basic_##context_api##_debug(void **state)           \
 }
 
 #define test_XX_robust(context_api, waffle_api, error)                  \
-static void test_gl_basic_##context_api##_robust(void **state)          \
+static void test_##context_api##_robust(void **state)          \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -655,7 +655,7 @@ static void test_gl_basic_##context_api##_robust(void **state)          \
 }
 
 #define test_XX_lose_context(context_api, waffle_api, error)            \
-static void test_gl_basic_##context_api##_lose_context(void **state)    \
+static void test_##context_api##_lose_context(void **state)    \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_##waffle_api,                     \
@@ -665,7 +665,7 @@ static void test_gl_basic_##context_api##_lose_context(void **state)    \
 
 
 #define test_glXX(waffle_version, error)                                \
-static void test_gl_basic_gl##waffle_version(void **state)              \
+static void test_gl##waffle_version(void **state)              \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -674,7 +674,7 @@ static void test_gl_basic_gl##waffle_version(void **state)              \
 }
 
 #define test_glXX_fwdcompat(waffle_version, error)                      \
-static void test_gl_basic_gl##waffle_version##_fwdcompat(void **state)  \
+static void test_gl##waffle_version##_fwdcompat(void **state)  \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -684,7 +684,7 @@ static void test_gl_basic_gl##waffle_version##_fwdcompat(void **state)  \
 }
 
 #define test_glXX_core(waffle_version, error)                           \
-static void test_gl_basic_gl##waffle_version##_core(void **state)       \
+static void test_gl##waffle_version##_core(void **state)       \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -694,7 +694,7 @@ static void test_gl_basic_gl##waffle_version##_core(void **state)       \
 }
 
 #define test_glXX_core_fwdcompat(waffle_version, error)                 \
-static void test_gl_basic_gl##waffle_version##_core_fwdcompat(void **state) \
+static void test_gl##waffle_version##_core_fwdcompat(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -705,7 +705,7 @@ static void test_gl_basic_gl##waffle_version##_core_fwdcompat(void **state) \
 }
 
 #define test_glXX_core_debug(waffle_version, error)                     \
-static void test_gl_basic_gl##waffle_version##_core_debug(void **state) \
+static void test_gl##waffle_version##_core_debug(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -716,7 +716,7 @@ static void test_gl_basic_gl##waffle_version##_core_debug(void **state) \
 }
 
 #define test_glXX_core_robust(waffle_version, error)                    \
-static void test_gl_basic_gl##waffle_version##_core_robust(void **state) \
+static void test_gl##waffle_version##_core_robust(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -727,7 +727,7 @@ static void test_gl_basic_gl##waffle_version##_core_robust(void **state) \
 }
 
 #define test_glXX_core_lose_context(waffle_version, error)              \
-static void test_gl_basic_gl##waffle_version##_core_lose_context(void **state) \
+static void test_gl##waffle_version##_core_lose_context(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -738,7 +738,7 @@ static void test_gl_basic_gl##waffle_version##_core_lose_context(void **state) \
 }
 
 #define test_glXX_compat_lose_context(waffle_version, error)              \
-static void test_gl_basic_gl##waffle_version##_compat_lose_context(void **state) \
+static void test_gl##waffle_version##_compat_lose_context(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -750,7 +750,7 @@ static void test_gl_basic_gl##waffle_version##_compat_lose_context(void **state)
 
 
 #define test_glXX_compat(waffle_version, error)                         \
-static void test_gl_basic_gl##waffle_version##_compat(void **state)     \
+static void test_gl##waffle_version##_compat(void **state)     \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -760,7 +760,7 @@ static void test_gl_basic_gl##waffle_version##_compat(void **state)     \
 }
 
 #define test_glXX_compat_fwdcompat(waffle_version, error)               \
-static void test_gl_basic_gl##waffle_version##_compat_fwdcompat(void **state) \
+static void test_gl##waffle_version##_compat_fwdcompat(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -771,7 +771,7 @@ static void test_gl_basic_gl##waffle_version##_compat_fwdcompat(void **state) \
 }
 
 #define test_glXX_compat_debug(waffle_version, error)                   \
-static void test_gl_basic_gl##waffle_version##_compat_debug(void **state) \
+static void test_gl##waffle_version##_compat_debug(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -782,7 +782,7 @@ static void test_gl_basic_gl##waffle_version##_compat_debug(void **state) \
 }
 
 #define test_glXX_compat_robust(waffle_version, error)                  \
-static void test_gl_basic_gl##waffle_version##_compat_robust(void **state) \
+static void test_gl##waffle_version##_compat_robust(void **state) \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL,                           \
@@ -793,7 +793,7 @@ static void test_gl_basic_gl##waffle_version##_compat_robust(void **state) \
 }
 
 #define test_glesXX(api_version, waffle_version, error)                 \
-static void test_gl_basic_gles##waffle_version(void **state)            \
+static void test_gles##waffle_version(void **state)            \
 {                                                                       \
     gl_basic_draw(state,                                                \
                   .api=WAFFLE_CONTEXT_OPENGL_ES##api_version,           \
@@ -815,83 +815,83 @@ testsuite_##platform(void)                                              \
 {                                                                       \
     const struct CMUnitTest tests[] = {                                 \
                                                                         \
-        unit_test_make(test_gl_basic_gl_rgb),                           \
-        unit_test_make(test_gl_basic_gl_rgba),                          \
-        unit_test_make(test_gl_basic_gl_fwdcompat),                     \
-        unit_test_make(test_gl_basic_gl_debug),                         \
-        unit_test_make(test_gl_basic_gl_lose_context),                  \
-        unit_test_make(test_gl_basic_gl_robust),                        \
+        unit_test_make(test_gl_rgb),                           \
+        unit_test_make(test_gl_rgba),                          \
+        unit_test_make(test_gl_fwdcompat),                     \
+        unit_test_make(test_gl_debug),                         \
+        unit_test_make(test_gl_lose_context),                  \
+        unit_test_make(test_gl_robust),                        \
                                                                         \
-        unit_test_make(test_gl_basic_gl10),                             \
-        unit_test_make(test_gl_basic_gl11),                             \
-        unit_test_make(test_gl_basic_gl12),                             \
-        unit_test_make(test_gl_basic_gl13),                             \
-        unit_test_make(test_gl_basic_gl14),                             \
-        unit_test_make(test_gl_basic_gl15),                             \
-        unit_test_make(test_gl_basic_gl20),                             \
-        unit_test_make(test_gl_basic_gl21),                             \
+        unit_test_make(test_gl10),                             \
+        unit_test_make(test_gl11),                             \
+        unit_test_make(test_gl12),                             \
+        unit_test_make(test_gl13),                             \
+        unit_test_make(test_gl14),                             \
+        unit_test_make(test_gl15),                             \
+        unit_test_make(test_gl20),                             \
+        unit_test_make(test_gl21),                             \
                                                                         \
-        unit_test_make(test_gl_basic_gl30),                             \
-        unit_test_make(test_gl_basic_gl30_fwdcompat),                   \
-        unit_test_make(test_gl_basic_gl31),                             \
-        unit_test_make(test_gl_basic_gl31_fwdcompat),                   \
+        unit_test_make(test_gl30),                             \
+        unit_test_make(test_gl30_fwdcompat),                   \
+        unit_test_make(test_gl31),                             \
+        unit_test_make(test_gl31_fwdcompat),                   \
                                                                         \
-        unit_test_make(test_gl_basic_gl32_core),                        \
-        unit_test_make(test_gl_basic_gl32_core_fwdcompat),              \
-        unit_test_make(test_gl_basic_gl32_core_debug),                  \
-        unit_test_make(test_gl_basic_gl32_core_lose_context),           \
-        unit_test_make(test_gl_basic_gl32_core_robust),                 \
-        unit_test_make(test_gl_basic_gl33_core),                        \
-        unit_test_make(test_gl_basic_gl40_core),                        \
-        unit_test_make(test_gl_basic_gl41_core),                        \
-        unit_test_make(test_gl_basic_gl42_core),                        \
-        unit_test_make(test_gl_basic_gl43_core),                        \
-        unit_test_make(test_gl_basic_gl44_core),                        \
-        unit_test_make(test_gl_basic_gl45_core),                        \
-        unit_test_make(test_gl_basic_gl46_core),                        \
+        unit_test_make(test_gl32_core),                        \
+        unit_test_make(test_gl32_core_fwdcompat),              \
+        unit_test_make(test_gl32_core_debug),                  \
+        unit_test_make(test_gl32_core_lose_context),           \
+        unit_test_make(test_gl32_core_robust),                 \
+        unit_test_make(test_gl33_core),                        \
+        unit_test_make(test_gl40_core),                        \
+        unit_test_make(test_gl41_core),                        \
+        unit_test_make(test_gl42_core),                        \
+        unit_test_make(test_gl43_core),                        \
+        unit_test_make(test_gl44_core),                        \
+        unit_test_make(test_gl45_core),                        \
+        unit_test_make(test_gl46_core),                        \
                                                                         \
-        unit_test_make(test_gl_basic_gl32_compat),                      \
-        unit_test_make(test_gl_basic_gl32_compat_fwdcompat),            \
-        unit_test_make(test_gl_basic_gl32_compat_debug),                \
-        unit_test_make(test_gl_basic_gl32_compat_lose_context),         \
-        unit_test_make(test_gl_basic_gl32_compat_robust),               \
-        unit_test_make(test_gl_basic_gl33_compat),                      \
-        unit_test_make(test_gl_basic_gl40_compat),                      \
-        unit_test_make(test_gl_basic_gl41_compat),                      \
-        unit_test_make(test_gl_basic_gl42_compat),                      \
-        unit_test_make(test_gl_basic_gl43_compat),                      \
-        unit_test_make(test_gl_basic_gl44_compat),                      \
-        unit_test_make(test_gl_basic_gl45_compat),                      \
-        unit_test_make(test_gl_basic_gl46_compat),                      \
+        unit_test_make(test_gl32_compat),                      \
+        unit_test_make(test_gl32_compat_fwdcompat),            \
+        unit_test_make(test_gl32_compat_debug),                \
+        unit_test_make(test_gl32_compat_lose_context),         \
+        unit_test_make(test_gl32_compat_robust),               \
+        unit_test_make(test_gl33_compat),                      \
+        unit_test_make(test_gl40_compat),                      \
+        unit_test_make(test_gl41_compat),                      \
+        unit_test_make(test_gl42_compat),                      \
+        unit_test_make(test_gl43_compat),                      \
+        unit_test_make(test_gl44_compat),                      \
+        unit_test_make(test_gl45_compat),                      \
+        unit_test_make(test_gl46_compat),                      \
                                                                         \
-        unit_test_make(test_gl_basic_gles1_rgb),                        \
-        unit_test_make(test_gl_basic_gles1_rgba),                       \
-        unit_test_make(test_gl_basic_gles1_fwdcompat),                  \
-        unit_test_make(test_gl_basic_gles1_robust),                     \
-        unit_test_make(test_gl_basic_gles1_debug),                      \
-        unit_test_make(test_gl_basic_gles1_lose_context),               \
-        unit_test_make(test_gl_basic_gles10),                           \
-        unit_test_make(test_gl_basic_gles11),                           \
+        unit_test_make(test_gles1_rgb),                        \
+        unit_test_make(test_gles1_rgba),                       \
+        unit_test_make(test_gles1_fwdcompat),                  \
+        unit_test_make(test_gles1_robust),                     \
+        unit_test_make(test_gles1_debug),                      \
+        unit_test_make(test_gles1_lose_context),               \
+        unit_test_make(test_gles10),                           \
+        unit_test_make(test_gles11),                           \
                                                                         \
-        unit_test_make(test_gl_basic_gles2_rgb),                        \
-        unit_test_make(test_gl_basic_gles2_rgba),                       \
-        unit_test_make(test_gl_basic_gles2_fwdcompat),                  \
-        unit_test_make(test_gl_basic_gles2_debug),                      \
-        unit_test_make(test_gl_basic_gles2_robust),                     \
-        unit_test_make(test_gl_basic_gles2_lose_context),               \
-        unit_test_make(test_gl_basic_gles20),                           \
+        unit_test_make(test_gles2_rgb),                        \
+        unit_test_make(test_gles2_rgba),                       \
+        unit_test_make(test_gles2_fwdcompat),                  \
+        unit_test_make(test_gles2_debug),                      \
+        unit_test_make(test_gles2_robust),                     \
+        unit_test_make(test_gles2_lose_context),               \
+        unit_test_make(test_gles20),                           \
                                                                         \
-        unit_test_make(test_gl_basic_gles3_rgb),                        \
-        unit_test_make(test_gl_basic_gles3_rgba),                       \
-        unit_test_make(test_gl_basic_gles3_fwdcompat),                  \
-        unit_test_make(test_gl_basic_gles3_debug),                      \
-        unit_test_make(test_gl_basic_gles3_robust),                     \
-        unit_test_make(test_gl_basic_gles3_lose_context),               \
-        unit_test_make(test_gl_basic_gles30),                           \
-        unit_test_make(test_gl_basic_gles31),                           \
-        unit_test_make(test_gl_basic_gles31_lose_context),              \
-        unit_test_make(test_gl_basic_gles32),                           \
-        unit_test_make(test_gl_basic_gles32_lose_context),              \
+        unit_test_make(test_gles3_rgb),                        \
+        unit_test_make(test_gles3_rgba),                       \
+        unit_test_make(test_gles3_fwdcompat),                  \
+        unit_test_make(test_gles3_debug),                      \
+        unit_test_make(test_gles3_robust),                     \
+        unit_test_make(test_gles3_lose_context),               \
+        unit_test_make(test_gles30),                           \
+        unit_test_make(test_gles31),                           \
+        unit_test_make(test_gles31_lose_context),              \
+        unit_test_make(test_gles32),                           \
+        unit_test_make(test_gles32_lose_context),              \
                                                                         \
     };                                                                  \
                                                                         \
