@@ -1076,25 +1076,6 @@ CREATE_TESTSUITE(WAFFLE_PLATFORM_WGL, wgl)
 
 #endif // WAFFLE_HAS_WGL
 
-#undef test_glesXX
-
-#undef test_glXX_compat_robust
-#undef test_glXX_compat_debug
-#undef test_glXX_compat_fwdcompat
-#undef test_glXX_compat
-#undef test_glXX_core_robust
-#undef test_glXX_core_debug
-#undef test_glXX_core_fwdcompat
-#undef test_glXX_core
-#undef test_glXX_fwdcompat
-#undef test_glXX
-
-#undef test_XX_robust
-#undef test_XX_debug
-#undef test_XX_fwdcompat
-#undef test_XX_rgba
-#undef test_XX_rgb
-
 #ifdef __APPLE__
 
 static void
