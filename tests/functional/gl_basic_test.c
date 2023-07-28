@@ -207,6 +207,9 @@ get_gl_symbol(enum waffle_enum context_api, const char *name)
     return sym;
 }
 
+static void
+error_waffle(void);
+
 static int
 gl_basic_init(void **state, int32_t waffle_platform)
 {
@@ -224,7 +227,7 @@ gl_basic_init(void **state, int32_t waffle_platform)
 
     ts->initialized = waffle_init(init_attrib_list);
     if (!ts->initialized) {
-        // XXX: does cmocka call teardown if setup fails ?
+        error_waffle();
         teardown(state);
         return -1;
     }
