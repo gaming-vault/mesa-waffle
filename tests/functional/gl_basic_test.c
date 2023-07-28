@@ -207,11 +207,14 @@ get_gl_symbol(enum waffle_enum context_api, const char *name)
     return sym;
 }
 
+static int32_t waffle_platform;
+static const char *platform;
+
 static void
 error_waffle(void);
 
 static int
-gl_basic_init(void **state, int32_t waffle_platform)
+gl_basic_init(void **state)
 {
     struct test_state_gl_basic *ts;
     int ret;
@@ -676,111 +679,6 @@ static void waffle_profile##_##waffle_flags(void **state)               \
                   .context_flags=TEST_##waffle_flags);                  \
 }
 
-#define CREATE_TESTSUITE(waffle_platform, platform)                     \
-                                                                        \
-static int                                                              \
-setup_##platform(void **state)                                          \
-{                                                                       \
-    return gl_basic_init(state, waffle_platform);                       \
-}                                                                       \
-                                                                        \
-static int                                                              \
-testsuite_##platform(void)                                              \
-{                                                                       \
-    const struct CMUnitTest tests[] = {                                 \
-                                                                        \
-        unit_test_make(OPENGL_rgb),                                     \
-        unit_test_make(OPENGL_rgba),                                    \
-                                                                        \
-        unit_test_make(OPENGL_CTX_FWDCOMPAT),                           \
-        unit_test_make(OPENGL_CTX_DEBUG),                               \
-        unit_test_make(OPENGL_CTX_ROBUST),                              \
-        unit_test_make(OPENGL_CTX_LOSE_CONTEXT),                        \
-                                                                        \
-        unit_test_make(OPENGL_fwdcompat_30),                            \
-        unit_test_make(OPENGL_fwdcompat_31),                            \
-                                                                        \
-        unit_test_make(OPENGL_10),                                      \
-        unit_test_make(OPENGL_11),                                      \
-        unit_test_make(OPENGL_12),                                      \
-        unit_test_make(OPENGL_13),                                      \
-        unit_test_make(OPENGL_14),                                      \
-        unit_test_make(OPENGL_15),                                      \
-        unit_test_make(OPENGL_20),                                      \
-        unit_test_make(OPENGL_21),                                      \
-        unit_test_make(OPENGL_30),                                      \
-        unit_test_make(OPENGL_31),                                      \
-                                                                        \
-                                                                        \
-        unit_test_make(CORE_CTX_FWDCOMPAT),                             \
-        unit_test_make(CORE_CTX_DEBUG),                                 \
-        unit_test_make(CORE_CTX_ROBUST),                                \
-        unit_test_make(CORE_CTX_LOSE_CONTEXT),                          \
-                                                                        \
-        unit_test_make(CORE_32),                                        \
-        unit_test_make(CORE_33),                                        \
-        unit_test_make(CORE_40),                                        \
-        unit_test_make(CORE_41),                                        \
-        unit_test_make(CORE_42),                                        \
-        unit_test_make(CORE_43),                                        \
-        unit_test_make(CORE_44),                                        \
-        unit_test_make(CORE_45),                                        \
-        unit_test_make(CORE_46),                                        \
-                                                                        \
-                                                                        \
-        unit_test_make(COMPATIBILITY_CTX_FWDCOMPAT),                    \
-        unit_test_make(COMPATIBILITY_CTX_DEBUG),                        \
-        unit_test_make(COMPATIBILITY_CTX_ROBUST),                       \
-        unit_test_make(COMPATIBILITY_CTX_LOSE_CONTEXT),                 \
-                                                                        \
-        unit_test_make(COMPATIBILITY_32),                               \
-        unit_test_make(COMPATIBILITY_33),                               \
-        unit_test_make(COMPATIBILITY_40),                               \
-        unit_test_make(COMPATIBILITY_41),                               \
-        unit_test_make(COMPATIBILITY_42),                               \
-        unit_test_make(COMPATIBILITY_43),                               \
-        unit_test_make(COMPATIBILITY_44),                               \
-        unit_test_make(COMPATIBILITY_45),                               \
-        unit_test_make(COMPATIBILITY_46),                               \
-                                                                        \
-        unit_test_make(OPENGL_ES1_rgb),                                 \
-        unit_test_make(OPENGL_ES1_rgba),                                \
-                                                                        \
-        unit_test_make(OPENGL_ES1_CTX_FWDCOMPAT),                       \
-        unit_test_make(OPENGL_ES1_CTX_DEBUG),                           \
-        unit_test_make(OPENGL_ES1_CTX_ROBUST),                          \
-        unit_test_make(OPENGL_ES1_CTX_LOSE_CONTEXT),                    \
-                                                                        \
-        unit_test_make(OPENGL_ES1_10),                                  \
-        unit_test_make(OPENGL_ES1_11),                                  \
-                                                                        \
-        unit_test_make(OPENGL_ES2_rgb),                                 \
-        unit_test_make(OPENGL_ES2_rgba),                                \
-                                                                        \
-        unit_test_make(OPENGL_ES2_CTX_FWDCOMPAT),                       \
-        unit_test_make(OPENGL_ES2_CTX_DEBUG),                           \
-        unit_test_make(OPENGL_ES2_CTX_ROBUST),                          \
-        unit_test_make(OPENGL_ES2_CTX_LOSE_CONTEXT),                    \
-                                                                        \
-        unit_test_make(OPENGL_ES2_20),                                  \
-                                                                        \
-        unit_test_make(OPENGL_ES3_rgb),                                 \
-        unit_test_make(OPENGL_ES3_rgba),                                \
-                                                                        \
-        unit_test_make(OPENGL_ES3_CTX_FWDCOMPAT),                       \
-        unit_test_make(OPENGL_ES3_CTX_DEBUG),                           \
-        unit_test_make(OPENGL_ES3_CTX_ROBUST),                          \
-        unit_test_make(OPENGL_ES3_CTX_LOSE_CONTEXT),                    \
-                                                                        \
-        unit_test_make(OPENGL_ES3_30),                                  \
-        unit_test_make(OPENGL_ES3_31),                                  \
-        unit_test_make(OPENGL_ES3_32),                                  \
-                                                                        \
-    };                                                                  \
-                                                                        \
-    return cmocka_run_group_tests_name(#platform, tests, NULL, NULL);   \
-}
-// clang-format on
 
 //
 // Most of the following tests will return ERROR_UNSUPPORTED_ON_PLATFORM
@@ -802,8 +700,6 @@ testsuite_##platform(void)                                              \
 // - specific version
 //   - all known versions
 //   - no permutation
-//
-// clang-format off
 //
 
 
@@ -903,83 +799,6 @@ test_context_flags(OPENGL_ES3, CTX_LOSE_CONTEXT)
 test_version(OPENGL_ES3, 30)
 test_version(OPENGL_ES3, 31)
 test_version(OPENGL_ES3, 32)
-
-#ifdef WAFFLE_HAS_CGL
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_cgl, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_CGL, cgl)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_CGL
-
-#ifdef WAFFLE_HAS_GBM
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_gbm, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_GBM, gbm)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_GBM
-
-#ifdef WAFFLE_HAS_GLX
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_glx, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_GLX, glx)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_GLX
-
-#ifdef WAFFLE_HAS_SURFACELESS_EGL
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_surfaceless_egl, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_SURFACELESS_EGL, surfaceless_egl)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_SURFACELESS_EGL
-
-#ifdef WAFFLE_HAS_WAYLAND
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_wayland, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_WAYLAND, wayland)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_WAYLAND
-
-#ifdef WAFFLE_HAS_X11_EGL
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_x11_egl, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_X11_EGL, x11_egl)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_X11_EGL
-
-#ifdef WAFFLE_HAS_WGL
-
-#define unit_test_make(name)                                            \
-    cmocka_unit_test_setup_teardown(name, setup_wgl, gl_basic_fini)
-
-CREATE_TESTSUITE(WAFFLE_PLATFORM_WGL, wgl)
-
-#undef unit_test_make
-
-#endif // WAFFLE_HAS_WGL
 
 #ifdef __APPLE__
 
@@ -1116,12 +935,10 @@ enum_map_translate_str(
 }
 
 /// @return true on success.
-static bool
-parse_args(int argc, char *argv[], int *out_platform)
+static void
+parse_args(int argc, char *argv[])
 {
-    bool ok;
     bool loop_get_opt = true;
-    int platform = 0;
 
 #ifdef __APPLE__
     removeXcodeArgs(&argc, argv);
@@ -1139,11 +956,11 @@ parse_args(int argc, char *argv[], int *out_platform)
             case '?':
                 goto error_unrecognized_arg;
             case OPT_PLATFORM:
-                ok = enum_map_translate_str(platform_map, optarg, &platform);
-                if (!ok) {
-                    usage_error_printf("'%s' is not a valid platform",
-                                       optarg);
+                if (!enum_map_translate_str(platform_map, optarg,
+                                            &waffle_platform)) {
+                usage_error_printf("'%s' is not a valid platform", optarg);
                 }
+                platform = optarg;
                 break;
             case OPT_HELP:
                 write_usage_and_exit(stdout, EXIT_SUCCESS);
@@ -1158,12 +975,11 @@ parse_args(int argc, char *argv[], int *out_platform)
         goto error_unrecognized_arg;
     }
 
-    if (!platform) {
+    if (!waffle_platform) {
         usage_error_printf("--platform is required");
     }
 
-    *out_platform = platform;
-    return true;
+    return;
 
 error_unrecognized_arg:
     if (optarg)
@@ -1177,46 +993,110 @@ error_unrecognized_arg:
 int
 main(int argc, char *argv[])
 {
-    int platform;
-    bool ok;
+    parse_args(argc, argv);
 
-    ok = parse_args(argc, argv, &platform);
-    if (!ok)
-        exit(EXIT_FAILURE);
+#define unit_test_make(name)                                                   \
+    cmocka_unit_test_setup_teardown(name, gl_basic_init, gl_basic_fini)
 
-    switch (platform) {
-#ifdef WAFFLE_HAS_CGL
-    case WAFFLE_PLATFORM_CGL:
-        return testsuite_cgl();
-#endif
-#ifdef WAFFLE_HAS_GBM
-    case WAFFLE_PLATFORM_GBM:
-        return testsuite_gbm();
-#endif
-#ifdef WAFFLE_HAS_GLX
-    case WAFFLE_PLATFORM_GLX:
-        return testsuite_glx();
-#endif
-#ifdef WAFFLE_HAS_SURFACELESS_EGL
-    case WAFFLE_PLATFORM_SURFACELESS_EGL:
-        return testsuite_surfaceless_egl();
-#endif
-#ifdef WAFFLE_HAS_WAYLAND
-    case WAFFLE_PLATFORM_WAYLAND:
-        return testsuite_wayland();
-#endif
-#ifdef WAFFLE_HAS_WGL
-    case WAFFLE_PLATFORM_WGL:
-        return testsuite_wgl();
-#endif
-#ifdef WAFFLE_HAS_X11_EGL
-    case WAFFLE_PLATFORM_X11_EGL:
-        return testsuite_x11_egl();
-#endif
-    default:
-        abort();
-        break;
-    }
+    const struct CMUnitTest tests[] = {
 
-    return 0;
+        // OPENGL, no profile
+
+        unit_test_make(OPENGL_rgb),
+        unit_test_make(OPENGL_rgba),
+
+        unit_test_make(OPENGL_CTX_FWDCOMPAT),
+        unit_test_make(OPENGL_CTX_DEBUG),
+        unit_test_make(OPENGL_CTX_ROBUST),
+        unit_test_make(OPENGL_CTX_LOSE_CONTEXT),
+
+        unit_test_make(OPENGL_fwdcompat_30),
+        unit_test_make(OPENGL_fwdcompat_31),
+
+        unit_test_make(OPENGL_10),
+        unit_test_make(OPENGL_11),
+        unit_test_make(OPENGL_12),
+        unit_test_make(OPENGL_13),
+        unit_test_make(OPENGL_14),
+        unit_test_make(OPENGL_15),
+        unit_test_make(OPENGL_20),
+        unit_test_make(OPENGL_21),
+        unit_test_make(OPENGL_30),
+        unit_test_make(OPENGL_31),
+
+        // OPENGL, CORE profile
+
+        unit_test_make(CORE_CTX_FWDCOMPAT),
+        unit_test_make(CORE_CTX_DEBUG),
+        unit_test_make(CORE_CTX_ROBUST),
+        unit_test_make(CORE_CTX_LOSE_CONTEXT),
+
+        unit_test_make(CORE_32),
+        unit_test_make(CORE_33),
+        unit_test_make(CORE_40),
+        unit_test_make(CORE_41),
+        unit_test_make(CORE_42),
+        unit_test_make(CORE_43),
+        unit_test_make(CORE_44),
+        unit_test_make(CORE_45),
+        unit_test_make(CORE_46),
+
+        // OPENGL, COMPATIBILITY profile
+
+        unit_test_make(COMPATIBILITY_CTX_FWDCOMPAT),
+        unit_test_make(COMPATIBILITY_CTX_DEBUG),
+        unit_test_make(COMPATIBILITY_CTX_ROBUST),
+        unit_test_make(COMPATIBILITY_CTX_LOSE_CONTEXT),
+
+        unit_test_make(COMPATIBILITY_32),
+        unit_test_make(COMPATIBILITY_33),
+        unit_test_make(COMPATIBILITY_40),
+        unit_test_make(COMPATIBILITY_41),
+        unit_test_make(COMPATIBILITY_42),
+        unit_test_make(COMPATIBILITY_43),
+        unit_test_make(COMPATIBILITY_44),
+        unit_test_make(COMPATIBILITY_45),
+        unit_test_make(COMPATIBILITY_46),
+
+        // OPENGL_ES1
+
+        unit_test_make(OPENGL_ES1_rgb),
+        unit_test_make(OPENGL_ES1_rgba),
+
+        unit_test_make(OPENGL_ES1_CTX_FWDCOMPAT),
+        unit_test_make(OPENGL_ES1_CTX_DEBUG),
+        unit_test_make(OPENGL_ES1_CTX_ROBUST),
+        unit_test_make(OPENGL_ES1_CTX_LOSE_CONTEXT),
+
+        unit_test_make(OPENGL_ES1_10),
+        unit_test_make(OPENGL_ES1_11),
+
+        // OPENGL_ES2
+
+        unit_test_make(OPENGL_ES2_rgb),
+        unit_test_make(OPENGL_ES2_rgba),
+
+        unit_test_make(OPENGL_ES2_CTX_FWDCOMPAT),
+        unit_test_make(OPENGL_ES2_CTX_DEBUG),
+        unit_test_make(OPENGL_ES2_CTX_ROBUST),
+        unit_test_make(OPENGL_ES2_CTX_LOSE_CONTEXT),
+
+        unit_test_make(OPENGL_ES2_20),
+
+        // OPENGL_ES3
+
+        unit_test_make(OPENGL_ES3_rgb),
+        unit_test_make(OPENGL_ES3_rgba),
+
+        unit_test_make(OPENGL_ES3_CTX_FWDCOMPAT),
+        unit_test_make(OPENGL_ES3_CTX_DEBUG),
+        unit_test_make(OPENGL_ES3_CTX_ROBUST),
+        unit_test_make(OPENGL_ES3_CTX_LOSE_CONTEXT),
+
+        unit_test_make(OPENGL_ES3_30),
+        unit_test_make(OPENGL_ES3_31),
+        unit_test_make(OPENGL_ES3_32),
+    };
+
+    return cmocka_run_group_tests_name(platform, tests, NULL, NULL);
 }
