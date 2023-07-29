@@ -1,5 +1,3 @@
-LIBRARY @waffle_libname@
-
 EXPORTS
     waffle_error_get_code
     waffle_error_get_info

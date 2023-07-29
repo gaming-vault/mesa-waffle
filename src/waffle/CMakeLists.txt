@@ -239,15 +239,7 @@ set_source_files_properties(
     )
 
 if(waffle_on_windows)
-    configure_file(
-        waffle.def.in
-        ${CMAKE_CURRENT_SOURCE_DIR}/${waffle_libname}.def
-        @ONLY
-        )
-
-    list(APPEND waffle_sources
-        ${waffle_libname}.def
-        )
+    list(APPEND waffle_sources waffle.def)
 endif()
 
 include_directories(

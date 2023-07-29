@@ -195,15 +195,6 @@ include_libwaffle = include_directories(
   'surfaceless_egl', 'wayland', 'wgl', 'x11', 'xegl'
 )
 
-waffle_data = configuration_data()
-waffle_data.set('waffle_libname', waffle_name)
-
-waffle_defs = configure_file(
-  configuration : waffle_data,
-  input : 'waffle.def.in',
-  output : '@BASENAME@',
-)
-
 _ver = meson.project_version().split('.')
 _ver = '0.@0@.@1@'.format(_ver[1], _ver[2])
 
@@ -217,7 +208,7 @@ libwaffle = library(
   soversion : host_machine.system() != 'windows' ? '0' : '',
   version : _ver,
   install : true,
-  vs_module_defs : waffle_defs,
+  vs_module_defs : 'waffle.def',
   gnu_symbol_visibility : 'hidden',
 )
 
