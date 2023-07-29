@@ -34,42 +34,44 @@
 ///     4. Verify the window contents with glReadPixels.
 ///     5. Tear down all waffle state.
 
-#include <stdarg.h> // for va_start, va_end
-#include <setjmp.h> // for cmocka.h
 #include <ctype.h>
+#include <getopt.h>
+#include <setjmp.h> // for cmocka.h
+#include <stdarg.h> // for va_start, va_end
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <getopt.h>
+
 #include <sys/types.h>
 #if !defined(_WIN32)
 #include <unistd.h>
+
 #include <sys/wait.h>
 #else
 #include <windows.h>
 #endif
 
-#include <cmocka.h>
-#include "waffle.h"
-
 #include "gl_basic_cocoa.h"
+#include <cmocka.h>
+
+#include "waffle.h"
 
 enum {
     // Choosing a smaller window would shorten the execution time of pixel
     // validation, but Windows 7 enforces a minimum size.
-    WINDOW_WIDTH    = 320,
-    WINDOW_HEIGHT   = 240,
+    WINDOW_WIDTH = 320,
+    WINDOW_HEIGHT = 240,
 };
 
-static const float      RED_F       = 1.00;
-static const float      GREEN_F     = 0.00;
-static const float      BLUE_F      = 1.00;
-static const float      ALPHA_F     = 1.00;
+static const float RED_F = 1.00;
+static const float GREEN_F = 0.00;
+static const float BLUE_F = 1.00;
+static const float ALPHA_F = 1.00;
 
-static const uint8_t    RED_UB      = 0xff;
-static const uint8_t    GREEN_UB    = 0x00;
-static const uint8_t    BLUE_UB     = 0xff;
-static const uint8_t    ALPHA_UB    = 0xff;
+static const uint8_t RED_UB = 0xff;
+static const uint8_t GREEN_UB = 0x00;
+static const uint8_t BLUE_UB = 0xff;
+static const uint8_t ALPHA_UB = 0xff;
 
 struct test_state_gl_basic {
     bool initialized;
@@ -82,45 +84,45 @@ struct test_state_gl_basic {
     uint8_t expect_pixels[4 * WINDOW_WIDTH * WINDOW_HEIGHT];
 };
 
-#define ASSERT_GL(statement) \
-    do { \
-        statement; \
-        assert_false(glGetError()); \
+#define ASSERT_GL(statement)                                                   \
+    do {                                                                       \
+        statement;                                                             \
+        assert_false(glGetError());                                            \
     } while (0)
 
-typedef unsigned int        GLenum;
-typedef unsigned char       GLboolean;
-typedef unsigned int        GLbitfield;
-typedef void                GLvoid;
-typedef signed char         GLbyte;     /* 1-byte signed */
-typedef short               GLshort;    /* 2-byte signed */
-typedef int                 GLint;      /* 4-byte signed */
-typedef unsigned char       GLubyte;    /* 1-byte unsigned */
-typedef unsigned short      GLushort;   /* 2-byte unsigned */
-typedef unsigned int        GLuint;     /* 4-byte unsigned */
-typedef int                 GLsizei;    /* 4-byte signed */
-typedef float               GLfloat;    /* single precision float */
-typedef float               GLclampf;   /* single precision float in [0,1] */
-typedef double              GLdouble;   /* double precision float */
-typedef double              GLclampd;   /* double precision float in [0,1] */
+typedef unsigned int GLenum;
+typedef unsigned char GLboolean;
+typedef unsigned int GLbitfield;
+typedef void GLvoid;
+typedef signed char GLbyte;      /* 1-byte signed */
+typedef short GLshort;           /* 2-byte signed */
+typedef int GLint;               /* 4-byte signed */
+typedef unsigned char GLubyte;   /* 1-byte unsigned */
+typedef unsigned short GLushort; /* 2-byte unsigned */
+typedef unsigned int GLuint;     /* 4-byte unsigned */
+typedef int GLsizei;             /* 4-byte signed */
+typedef float GLfloat;           /* single precision float */
+typedef float GLclampf;          /* single precision float in [0,1] */
+typedef double GLdouble;         /* double precision float */
+typedef double GLclampd;         /* double precision float in [0,1] */
 
-#define GL_NO_ERROR                 0x0000
-#define GL_VERSION                  0x1F02
-#define GL_UNSIGNED_BYTE            0x1401
-#define GL_UNSIGNED_INT             0x1405
-#define GL_FLOAT                    0x1406
-#define GL_RGB                      0x1907
-#define GL_RGBA                     0x1908
-#define GL_COLOR_BUFFER_BIT         0x00004000
-#define GL_CONTEXT_FLAGS            0x821e
-#define GL_CONTEXT_ROBUST_ACCESS    0x90F3
+#define GL_NO_ERROR 0x0000
+#define GL_VERSION 0x1F02
+#define GL_UNSIGNED_BYTE 0x1401
+#define GL_UNSIGNED_INT 0x1405
+#define GL_FLOAT 0x1406
+#define GL_RGB 0x1907
+#define GL_RGBA 0x1908
+#define GL_COLOR_BUFFER_BIT 0x00004000
+#define GL_CONTEXT_FLAGS 0x821e
+#define GL_CONTEXT_ROBUST_ACCESS 0x90F3
 
 #define GL_CONTEXT_FLAG_FORWARD_COMPATIBLE_BIT 0x00000001
-#define GL_CONTEXT_FLAG_DEBUG_BIT              0x00000002
+#define GL_CONTEXT_FLAG_DEBUG_BIT 0x00000002
 
-#define GL_CONTEXT_PROFILE_MASK     0x9126
-#define GL_CONTEXT_CORE_PROFILE_BIT            0x00000001
-#define GL_CONTEXT_COMPATIBILITY_PROFILE_BIT   0x00000002
+#define GL_CONTEXT_PROFILE_MASK 0x9126
+#define GL_CONTEXT_CORE_PROFILE_BIT 0x00000001
+#define GL_CONTEXT_COMPATIBILITY_PROFILE_BIT 0x00000002
 
 #ifndef _WIN32
 #define APIENTRY
@@ -130,18 +132,21 @@ typedef double              GLclampd;   /* double precision float in [0,1] */
 #endif
 #endif
 
-static GLenum (APIENTRY *glGetError)(void);
+static GLenum(APIENTRY *glGetError)(void);
 static const GLubyte *(APIENTRY *glGetString)(GLenum name);
-static void (APIENTRY *glGetIntegerv)(GLenum pname, GLint *params);
-static void (APIENTRY *glClearColor)(GLclampf red,
-                                     GLclampf green,
-                                     GLclampf blue,
-                                     GLclampf alpha);
-static void (APIENTRY *glClear)(GLbitfield mask);
-static void (APIENTRY *glReadPixels)(GLint x, GLint y,
-                                     GLsizei width, GLsizei height,
-                                     GLenum format, GLenum type,
-                                     GLvoid *pixels );
+static void(APIENTRY *glGetIntegerv)(GLenum pname, GLint *params);
+static void(APIENTRY *glClearColor)(GLclampf red,
+                                    GLclampf green,
+                                    GLclampf blue,
+                                    GLclampf alpha);
+static void(APIENTRY *glClear)(GLbitfield mask);
+static void(APIENTRY *glReadPixels)(GLint x,
+                                    GLint y,
+                                    GLsizei width,
+                                    GLsizei height,
+                                    GLenum format,
+                                    GLenum type,
+                                    GLvoid *pixels);
 
 static int
 setup(void **state)
@@ -152,7 +157,7 @@ setup(void **state)
     if (!ts)
         return -1;
 
-    for (int y = 0 ; y < WINDOW_HEIGHT; ++y) {
+    for (int y = 0; y < WINDOW_HEIGHT; ++y) {
         for (int x = 0; x < WINDOW_WIDTH; ++x) {
             uint8_t *p = &ts->expect_pixels[4 * (y * WINDOW_WIDTH + x)];
             p[0] = RED_UB;
@@ -189,11 +194,21 @@ get_gl_symbol(enum waffle_enum context_api, const char *name)
     enum waffle_enum dl = 0;
 
     switch (context_api) {
-        case WAFFLE_CONTEXT_OPENGL: dl = WAFFLE_DL_OPENGL; break;
-        case WAFFLE_CONTEXT_OPENGL_ES1: dl = WAFFLE_DL_OPENGL_ES1; break;
-        case WAFFLE_CONTEXT_OPENGL_ES2: dl = WAFFLE_DL_OPENGL_ES2; break;
-        case WAFFLE_CONTEXT_OPENGL_ES3: dl = WAFFLE_DL_OPENGL_ES3; break;
-        default: assert_true(0); break;
+    case WAFFLE_CONTEXT_OPENGL:
+        dl = WAFFLE_DL_OPENGL;
+        break;
+    case WAFFLE_CONTEXT_OPENGL_ES1:
+        dl = WAFFLE_DL_OPENGL_ES1;
+        break;
+    case WAFFLE_CONTEXT_OPENGL_ES2:
+        dl = WAFFLE_DL_OPENGL_ES2;
+        break;
+    case WAFFLE_CONTEXT_OPENGL_ES3:
+        dl = WAFFLE_DL_OPENGL_ES3;
+        break;
+    default:
+        assert_true(0);
+        break;
     }
 
     if (waffle_dl_can_open(dl)) {
@@ -224,7 +239,8 @@ gl_basic_init(void **state)
         return -1;
 
     const int32_t init_attrib_list[] = {
-        WAFFLE_PLATFORM, waffle_platform,
+        WAFFLE_PLATFORM,
+        waffle_platform,
         0,
     };
 
@@ -271,21 +287,16 @@ enum {
     TEST_CTX_LOSE_CONTEXT = 1 << 3,
 };
 
-// clang-format off
-
-#define gl_basic_draw(state, ...) \
-    \
-    gl_basic_draw__(state, (struct gl_basic_draw_args__) { \
-        .api = 0, \
-        .version = WAFFLE_DONT_CARE, \
-        .profile = WAFFLE_DONT_CARE, \
-        .expect_error = WAFFLE_NO_ERROR, \
-        .context_flags = 0, \
-        .alpha = false, \
-        __VA_ARGS__ \
-        })
-
-// clang-format on
+#define gl_basic_draw(state, ...)                                              \
+                                                                               \
+    gl_basic_draw__(                                                           \
+        state, (struct gl_basic_draw_args__){ .api = 0,                        \
+                                              .version = WAFFLE_DONT_CARE,     \
+                                              .profile = WAFFLE_DONT_CARE,     \
+                                              .expect_error = WAFFLE_NO_ERROR, \
+                                              .context_flags = 0,              \
+                                              .alpha = false,                  \
+                                              __VA_ARGS__ })
 
 struct gl_basic_draw_args__ {
     int32_t api;
@@ -296,30 +307,33 @@ struct gl_basic_draw_args__ {
     bool alpha;
 };
 
-#define assert_int_equal_print(_a, _b) \
-    if (_a != _b) {\
-	fprintf(stderr, #_a " (%d) != " #_b "(%d)\n", _a, _b); \
-	assert_true(0 && "Integer comparison failed"); \
+#define assert_int_equal_print(_a, _b)                                         \
+    if (_a != _b) {                                                            \
+        fprintf(stderr, #_a " (%d) != " #_b "(%d)\n", _a, _b);                 \
+        assert_true(0 && "Integer comparison failed");                         \
     }
 
-#define assert_int_ge(_a, _b) \
-    if (_a < _b) {\
-	fprintf(stderr, #_a " (%d) < " #_b "(%d)\n", _a, _b); \
-	assert_true(0 && "Integer comparison failed"); \
+#define assert_int_ge(_a, _b)                                                  \
+    if (_a < _b) {                                                             \
+        fprintf(stderr, #_a " (%d) < " #_b "(%d)\n", _a, _b);                  \
+        assert_true(0 && "Integer comparison failed");                         \
     }
 
-#define assert_in_range_print(_a, _min, _max) \
-    if (_a < _min || _a > _max) {\
-	fprintf(stderr, #_a " (%d) outside range " #_min "(%d) - " #_max "(%d)\n", \
-                _a, _min, _max); \
-	assert_true(0 && "Integer comparison failed"); \
+#define assert_in_range_print(_a, _min, _max)                                  \
+    if (_a < _min || _a > _max) {                                              \
+        fprintf(stderr,                                                        \
+                #_a " (%d) outside range " #_min "(%d) - " #_max "(%d)\n", _a, \
+                _min, _max);                                                   \
+        assert_true(0 && "Integer comparison failed");                         \
     }
 
-#define assert_string_len_equal(_actual, _expected, _len) \
-    if (strncmp(_actual, _expected, _len) != 0) {\
-	fprintf(stderr, "Expected (" #_expected "): \"%.*s\"\n", (int)_len, _expected); \
-	fprintf(stderr, "Received (" #_actual "): \"%.*s\"\n", (int)_len, _actual); \
-	assert_true(0 && "String comparison failed"); \
+#define assert_string_len_equal(_actual, _expected, _len)                      \
+    if (strncmp(_actual, _expected, _len) != 0) {                              \
+        fprintf(stderr, "Expected (" #_expected "): \"%.*s\"\n", (int)_len,    \
+                _expected);                                                    \
+        fprintf(stderr, "Received (" #_actual "): \"%.*s\"\n", (int)_len,      \
+                _actual);                                                      \
+        assert_true(0 && "String comparison failed");                          \
     }
 
 static void
@@ -329,15 +343,16 @@ error_waffle(void)
     const char *code = waffle_error_to_string(info->code);
 
     if (info->message_length > 0)
-        fprintf(stderr, "Waffle error: 0x%x %s: %s\n", info->code, code, info->message);
+        fprintf(stderr, "Waffle error: 0x%x %s: %s\n", info->code, code,
+                info->message);
     else
         fprintf(stderr, "Waffle error: 0x%x %s\n", info->code, code);
 }
 
-#define assert_true_with_wfl_error(_arg) \
-    if (!(_arg)) { \
-        error_waffle(); \
-        assert_true(0); \
+#define assert_true_with_wfl_error(_arg)                                       \
+    if (!(_arg)) {                                                             \
+        error_waffle();                                                        \
+        assert_true(0);                                                        \
     }
 
 static void
@@ -359,8 +374,10 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
     int i;
 
     const intptr_t window_attrib_list[] = {
-        WAFFLE_WINDOW_WIDTH,    WINDOW_WIDTH,
-        WAFFLE_WINDOW_HEIGHT,   WINDOW_HEIGHT,
+        WAFFLE_WINDOW_WIDTH,
+        WINDOW_WIDTH,
+        WAFFLE_WINDOW_HEIGHT,
+        WINDOW_HEIGHT,
         0,
     };
 
@@ -420,9 +437,9 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
             // Assume that the native platform rejected the requested
             // config flavor.
             skip();
-	    // XXX: skip() is not annotated as noreturn, leading to compiler
-	    // warning about implicit fallthrough
-	    break;
+            // XXX: skip() is not annotated as noreturn, leading to compiler
+            // warning about implicit fallthrough
+            break;
         default:
             assert_true_with_wfl_error(ts->config);
         }
@@ -443,21 +460,23 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
             // Assume that the native platform rejected the requested
             // context flavor.
             skip();
-	    // XXX: skip() is not annotated as noreturn, leading to compiler
-	    // warning about implicit fallthrough
-	    break;
+            // XXX: skip() is not annotated as noreturn, leading to compiler
+            // warning about implicit fallthrough
+            break;
         default:
             assert_true_with_wfl_error(ts->ctx);
         }
     }
 
     // Get OpenGL functions.
+    // clang-format off
     assert_true(glClear         = get_gl_symbol(waffle_context_api, "glClear"));
     assert_true(glClearColor    = get_gl_symbol(waffle_context_api, "glClearColor"));
     assert_true(glGetError      = get_gl_symbol(waffle_context_api, "glGetError"));
     assert_true(glGetIntegerv   = get_gl_symbol(waffle_context_api, "glGetIntegerv"));
     assert_true(glReadPixels    = get_gl_symbol(waffle_context_api, "glReadPixels"));
     assert_true(glGetString     = get_gl_symbol(waffle_context_api, "glGetString"));
+    // clang-format on
 
     ret = waffle_make_current(ts->dpy, ts->window, ts->ctx);
     assert_true_with_wfl_error(ret);
@@ -469,19 +488,19 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
     const char *version_str, *expected_version_str;
     int major, minor, count;
 
-    ASSERT_GL(version_str = (const char *) glGetString(GL_VERSION));
+    ASSERT_GL(version_str = (const char *)glGetString(GL_VERSION));
     assert_true(version_str != NULL);
 
     switch (waffle_context_api) {
     case WAFFLE_CONTEXT_OPENGL:
-	expected_version_str = "";
+        expected_version_str = "";
         break;
     case WAFFLE_CONTEXT_OPENGL_ES1:
-	expected_version_str = "OpenGL ES-CM ";
+        expected_version_str = "OpenGL ES-CM ";
         break;
     case WAFFLE_CONTEXT_OPENGL_ES2:
     case WAFFLE_CONTEXT_OPENGL_ES3:
-	expected_version_str = "OpenGL ES ";
+        expected_version_str = "OpenGL ES ";
         break;
     default:
         // Explicitly initialize, to appease GCC
@@ -505,7 +524,7 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
 
         assert_int_ge(major, expected_major);
         if (major == expected_major)
-           assert_int_ge(minor, expected_minor);
+            assert_int_ge(minor, expected_minor);
     }
 
     const char *profile_suffix = "";
@@ -515,8 +534,11 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
         case WAFFLE_CONTEXT_CORE_PROFILE:
             profile_suffix = " (Core Profile)";
 #ifdef __APPLE__
-            fprintf(stderr, "MacOS Core contexts, omit the \"%s\" suffix in glGetString(GL_VERSION)."
-                            "Applying workaround.\n", profile_suffix);
+            fprintf(stderr,
+                    "MacOS Core contexts, omit the \"%s\" suffix in "
+                    "glGetString(GL_VERSION)."
+                    "Applying workaround.\n",
+                    profile_suffix);
             profile_suffix = "";
 #endif
             break;
@@ -557,7 +579,8 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
             if (context_forward_compatible)
                 assert_true(profile_mask & GL_CONTEXT_CORE_PROFILE_BIT);
             else
-                assert_true(profile_mask & GL_CONTEXT_COMPATIBILITY_PROFILE_BIT);
+                assert_true(profile_mask &
+                            GL_CONTEXT_COMPATIBILITY_PROFILE_BIT);
             break;
         case WAFFLE_DONT_CARE:
             break;
@@ -601,9 +624,8 @@ gl_basic_draw__(void **state, struct gl_basic_draw_args__ args)
     // Draw.
     ASSERT_GL(glClearColor(RED_F, GREEN_F, BLUE_F, ALPHA_F));
     ASSERT_GL(glClear(GL_COLOR_BUFFER_BIT));
-    ASSERT_GL(glReadPixels(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT,
-                           GL_RGBA, GL_UNSIGNED_BYTE,
-                           ts->actual_pixels));
+    ASSERT_GL(glReadPixels(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, GL_RGBA,
+                           GL_UNSIGNED_BYTE, ts->actual_pixels));
     ret = waffle_window_swap_buffers(ts->window);
     assert_true_with_wfl_error(ret);
 
@@ -800,10 +822,12 @@ test_version(OPENGL_ES3, 30)
 test_version(OPENGL_ES3, 31)
 test_version(OPENGL_ES3, 32)
 
+
 #ifdef __APPLE__
 
 static void
 removeArg(int index, int *argc, char **argv)
+// clang-format on
 {
     --*argc;
     for (; index < *argc; ++index)
@@ -814,11 +838,9 @@ static void
 removeXcodeArgs(int *argc, char **argv)
 {
     // Xcode sometimes adds additional arguments.
-    for (int i = 1; i < *argc; )
-    {
+    for (int i = 1; i < *argc;) {
         if (strcmp(argv[i], "-NSDocumentRevisionsDebugMode") == 0 ||
-            strcmp(argv[i], "-ApplePersistenceIgnoreState" ) == 0)
-        {
+            strcmp(argv[i], "-ApplePersistenceIgnoreState") == 0) {
             removeArg(i, argc, argv);
             removeArg(i, argc, argv);
         } else
@@ -827,8 +849,6 @@ removeXcodeArgs(int *argc, char **argv)
 }
 
 #endif // __APPLE__
-
-// clang-format on
 
 static const char *usage_message =
     "Usage:\n"
@@ -843,8 +863,7 @@ static const char *usage_message =
     "\n"
     "Options:\n"
     "    -h, --help\n"
-    "        Print gl_basic_test usage information.\n"
-    ;
+    "        Print gl_basic_test usage information.\n";
 
 #if defined(__GNUC__)
 #define NORETURN __attribute__((noreturn))
@@ -873,8 +892,8 @@ enum {
 };
 
 static const struct option get_opts[] = {
-    { .name = "platform",       .has_arg = required_argument,     .val = OPT_PLATFORM },
-    { .name = "help",           .has_arg = no_argument,           .val = OPT_HELP },
+    { .name = "platform", .has_arg = required_argument, .val = OPT_PLATFORM },
+    { .name = "help", .has_arg = no_argument, .val = OPT_HELP },
 };
 
 // clang-format off
@@ -902,15 +921,15 @@ struct enum_map {
 };
 
 static const struct enum_map platform_map[] = {
-    {WAFFLE_PLATFORM_CGL,       "cgl",          },
-    {WAFFLE_PLATFORM_GBM,       "gbm"           },
-    {WAFFLE_PLATFORM_GLX,       "glx"           },
-    {WAFFLE_PLATFORM_WAYLAND,   "wayland"       },
-    {WAFFLE_PLATFORM_WGL,       "wgl"           },
-    {WAFFLE_PLATFORM_X11_EGL,   "x11_egl"       },
-    {WAFFLE_PLATFORM_SURFACELESS_EGL,   "surfaceless_egl"   },
-    {WAFFLE_PLATFORM_SURFACELESS_EGL,   "sl"                },
-    {0,                         0               },
+    { WAFFLE_PLATFORM_CGL, "cgl" },
+    { WAFFLE_PLATFORM_GBM, "gbm" },
+    { WAFFLE_PLATFORM_GLX, "glx" },
+    { WAFFLE_PLATFORM_WAYLAND, "wayland" },
+    { WAFFLE_PLATFORM_WGL, "wgl" },
+    { WAFFLE_PLATFORM_X11_EGL, "x11_egl" },
+    { WAFFLE_PLATFORM_SURFACELESS_EGL, "surfaceless_egl" },
+    { WAFFLE_PLATFORM_SURFACELESS_EGL, "sl" },
+    { 0, 0 },
 };
 
 /// @brief Translate string to `enum waffle_enum`.
@@ -919,10 +938,7 @@ static const struct enum_map platform_map[] = {
 /// @param result is altered only if @a s if found.
 /// @return true if @a s was found in @a map.
 static bool
-enum_map_translate_str(
-        const struct enum_map *self,
-        const char *s,
-        int *result)
+enum_map_translate_str(const struct enum_map *self, const char *s, int *result)
 {
     for (const struct enum_map *i = self; i->i != 0; ++i) {
         if (!strncmp(s, i->s, strlen(i->s) + 1)) {
@@ -950,24 +966,24 @@ parse_args(int argc, char *argv[])
     while (loop_get_opt) {
         int opt = getopt_long(argc, argv, "hp:", get_opts, NULL);
         switch (opt) {
-            case -1:
-                loop_get_opt = false;
-                break;
-            case '?':
-                goto error_unrecognized_arg;
-            case OPT_PLATFORM:
-                if (!enum_map_translate_str(platform_map, optarg,
-                                            &waffle_platform)) {
+        case -1:
+            loop_get_opt = false;
+            break;
+        case '?':
+            goto error_unrecognized_arg;
+        case OPT_PLATFORM:
+            if (!enum_map_translate_str(platform_map, optarg,
+                                        &waffle_platform)) {
                 usage_error_printf("'%s' is not a valid platform", optarg);
-                }
-                platform = optarg;
-                break;
-            case OPT_HELP:
-                write_usage_and_exit(stdout, EXIT_SUCCESS);
-                break;
-            default:
-                loop_get_opt = false;
-                break;
+            }
+            platform = optarg;
+            break;
+        case OPT_HELP:
+            write_usage_and_exit(stdout, EXIT_SUCCESS);
+            break;
+        default:
+            loop_get_opt = false;
+            break;
         }
     }
 
