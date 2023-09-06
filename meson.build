@@ -161,7 +161,7 @@ install_data('shell-completion/zsh/_wflinfo', install_dir : zshcompletiondir)
 if build_wgl
     add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c', 'cpp'])
 elif build_cgl
-    add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'obj'])
+    add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'objc'])
 else
   if build_x11_egl
     add_project_arguments('-DWAFFLE_HAS_X11_EGL', language : ['c', 'cpp'])
