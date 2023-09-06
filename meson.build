@@ -158,7 +158,7 @@ if build_wgl
     add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c'])
 elif build_cgl
     backends += ' cgl'
-    add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'obj'])
+    add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'objc'])
 else
   if build_x11_egl
     backends += ' x11_egl'
