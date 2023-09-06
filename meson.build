@@ -182,6 +182,10 @@ else
   endif
 endif
 
+if host_machine.system() == 'darwin'
+  add_project_arguments('-D_DARWIN_C_SOURCE', language : ['c', 'cpp', 'objc'])
+endif
+
 if cc.get_argument_syntax() == 'gcc'
   add_project_arguments('-D_XOPEN_SOURCE=700', language : ['c'])
 
