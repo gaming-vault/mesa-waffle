@@ -1,3 +1,5 @@
+option(waffle_enable_deprecated_build "Enable the deprecated cmake build" OFF)
+
 if(waffle_on_linux)
     if(gl_FOUND AND x11-xcb_FOUND)
         set(glx_default ON)

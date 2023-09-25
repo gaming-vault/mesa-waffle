@@ -13,6 +13,7 @@ build() {
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX=publish/$target/waffle \
     -DCMAKE_TOOLCHAIN_FILE=.gitlab-ci/$target.cmake \
+    -Dwaffle_enable_deprecated_build=1 \
     -Dwaffle_build_tests=0 \
     -Dwaffle_build_examples=1
 

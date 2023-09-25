@@ -100,6 +100,8 @@ else()
 
 endif()
 
+add_definitions(-DWAFFLE_CMAKE)
+
 if(waffle_on_mac)
     add_definitions(-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION)
 endif()

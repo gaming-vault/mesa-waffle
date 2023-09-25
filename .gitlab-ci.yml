@@ -108,6 +108,7 @@ cmake:
         -S . -B _build
         -DCMAKE_INSTALL_PREFIX=`pwd`/install
         -DCMAKE_BUILD_TYPE=Debug
+        -Dwaffle_enable_deprecated_build=1
         -Dwaffle_has_gbm=1
         -Dwaffle_has_glx=1
         -Dwaffle_has_x11_egl=1

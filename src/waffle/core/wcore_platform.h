@@ -25,6 +25,10 @@
 
 #pragma once
 
+#ifdef WAFFLE_CMAKE
+#include <stdio.h>
+#endif
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -147,6 +151,12 @@ wcore_platform_init(struct wcore_platform *self)
 {
     (void) self;
     assert(self);
+
+#ifdef WAFFLE_CMAKE
+    fprintf(stderr, "Using the deprecated cmake build. Please switch to the "
+                    "meson build or open a bug report.");
+#endif
+
     return true;
 }
 

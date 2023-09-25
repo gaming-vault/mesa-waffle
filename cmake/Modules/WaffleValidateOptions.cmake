@@ -23,6 +23,12 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+if(NOT waffle_enable_deprecated_build)
+    message(FATAL_ERROR "Building with cmake is deprecated, use meson instead. "
+            "If meson does not work for you, please open a bug report and use "
+            "cmake -D enable-deprecated-build=1.")
+endif()
+
 if(DEFINED waffle_install_includedir)
     message(FATAL_ERROR "Option waffle_install_includedir has been "
             "replaced by CMAKE_INSTALL_INCLUDEDIR. You may need to edit the "
