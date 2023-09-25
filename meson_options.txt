@@ -51,6 +51,13 @@ option(
   description : 'Build support for EGL_MESA_platform_surfaceless'
 )
 
+option(
+  'nacl',
+  type : 'boolean',
+  value : false,
+  description : 'REMOVED: Build support for ChromeOS NaCl'
+)
+
 # Misc Options
 option(
   'build-tests',

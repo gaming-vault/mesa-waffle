@@ -46,6 +46,10 @@ build_surfaceless = false
 build_wgl = ['windows', 'cygwin'].contains(host_machine.system())
 build_cgl = host_machine.system() == 'darwin'
 
+if get_option('nacl')
+  error('nacl is no longer supported. use older waffle version')
+endif
+
 if build_cgl
   add_languages('objc')
 endif

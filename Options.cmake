@@ -33,6 +33,7 @@ if(waffle_on_linux)
     option(waffle_has_x11_egl "Build support for X11/EGL" ${x11_egl_default})
     option(waffle_has_gbm "Build support for GBM" ${gbm_default})
     option(waffle_has_surfaceless_egl "Build support for EGL_MESA_platform_surfaceless" ${surfaceless_egl_default})
+    option(waffle_has_nacl "Build support for NaCl" OFF)
 endif()
 
 option(waffle_build_tests "Build tests" ON)
