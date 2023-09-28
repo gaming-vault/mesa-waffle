@@ -70,14 +70,5 @@ DEFINE_CONTAINER_CAST_FUNC(wgbm_platform,
                            struct wegl_platform,
                            wegl)
 
-bool
-wgbm_platform_init(struct wgbm_platform *self);
-
-bool
-wgbm_platform_teardown(struct wgbm_platform *self);
-
-struct wcore_platform*
+struct wcore_platform *
 wgbm_platform_create(void);
-
-bool
-wgbm_platform_destroy(struct wcore_platform *wc_self);

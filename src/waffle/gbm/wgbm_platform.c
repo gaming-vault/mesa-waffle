@@ -45,9 +45,11 @@ static const char *libdrm_filename = "libdrm.so.2";
 
 static const struct wcore_platform_vtbl wgbm_platform_vtbl;
 
-bool
-wgbm_platform_teardown(struct wgbm_platform *self)
+static bool
+wgbm_platform_destroy(struct wcore_platform *wc_self)
 {
+    struct wgbm_platform *self = wgbm_platform(wegl_platform(wc_self));
+
     bool ok = true;
     int error = 0;
 
@@ -75,27 +77,19 @@ wgbm_platform_teardown(struct wgbm_platform *self)
     }
 
     ok &= wegl_platform_teardown(&self->wegl);
-    return ok;
-}
 
-bool
-wgbm_platform_destroy(struct wcore_platform *wc_self)
-{
-    struct wgbm_platform *self = wgbm_platform(wegl_platform(wc_self));
-
-    if (!self)
-        return true;
-
-    bool ok = wgbm_platform_teardown(self);
     free(self);
     return ok;
 }
 
-bool
-wgbm_platform_init(struct wgbm_platform *self)
+struct wcore_platform *
+wgbm_platform_create(void)
 {
-    bool ok = wegl_platform_init(&self->wegl, EGL_PLATFORM_GBM_KHR);
-    if (!ok)
+    struct wgbm_platform *self = wcore_calloc(sizeof(*self));
+    if (self == NULL)
+        return NULL;
+
+    if (!wegl_platform_init(&self->wegl, EGL_PLATFORM_GBM_KHR))
         goto error;
 
     self->gbmHandle = dlopen(libgbm_filename, RTLD_LAZY | RTLD_LOCAL);
@@ -140,26 +134,11 @@ wgbm_platform_init(struct wgbm_platform *self)
 #undef RETRIEVE_DRM_SYMBOL
 
     self->wegl.wcore.vtbl = &wgbm_platform_vtbl;
-    return true;
+    return &self->wegl.wcore;
 
 error:
-    wgbm_platform_teardown(self);
-    return false;
-}
-
-struct wcore_platform*
-wgbm_platform_create(void)
-{
-    struct wgbm_platform *self = wcore_calloc(sizeof(*self));
-    if (self == NULL)
-        return NULL;
-
-    if (!wgbm_platform_init(self)) {
-        wgbm_platform_destroy(&self->wegl.wcore);
-        return NULL;
-    }
-
-    return &self->wegl.wcore;
+    wgbm_platform_destroy(&self->wegl.wcore);
+    return NULL;
 }
 
 static union waffle_native_context*
