@@ -47,11 +47,9 @@ wgbm_window_teardown(struct wgbm_window *self)
 {
     struct wcore_platform *wc_plat = self->wegl.wcore.display->platform;
     struct wgbm_platform *plat = wgbm_platform(wegl_platform(wc_plat));
-    bool ok;
+    bool ok = wegl_surface_teardown(&self->wegl);
 
-    ok = wegl_surface_teardown(&self->wegl);
     plat->gbm_surface_destroy(self->gbm_surface);
-
     return ok;
 }
 
@@ -59,12 +57,8 @@ bool
 wgbm_window_destroy(struct wcore_window *wc_self)
 {
     struct wgbm_window *self = wgbm_window(wc_self);
-    bool ok = true;
+    bool ok = wgbm_window_teardown(self);
 
-    if (!self)
-        return ok;
-
-    ok &= wgbm_window_teardown(self);
     free(self);
     return ok;
 }

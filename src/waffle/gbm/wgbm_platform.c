@@ -49,16 +49,10 @@ static bool
 wgbm_platform_destroy(struct wcore_platform *wc_self)
 {
     struct wgbm_platform *self = wgbm_platform(wegl_platform(wc_self));
-
     bool ok = true;
-    int error = 0;
-
-    if (!self)
-        return true;
 
     if (self->drm.handle) {
-        error = dlclose(self->drm.handle);
-        if (error) {
+        if (dlclose(self->drm.handle)) {
             ok = false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -67,8 +61,7 @@ wgbm_platform_destroy(struct wcore_platform *wc_self)
     }
 
     if (self->gbmHandle) {
-        error = dlclose(self->gbmHandle);
-        if (error) {
+        if (dlclose(self->gbmHandle)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
