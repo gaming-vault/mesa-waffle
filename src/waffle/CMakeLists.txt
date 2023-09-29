@@ -22,7 +22,6 @@ include_directories(
     core
     egl
     glx
-    linux
     posix
     surfaceless_egl
     wayland
@@ -123,10 +122,6 @@ if(waffle_has_glx)
 endif()
 
 if(waffle_on_linux)
-    list(APPEND waffle_sources
-        linux/linux_dl.c
-        linux/linux_platform.c
-        )
     list(APPEND waffle_sources
         posix/posix_platform.c
         )

@@ -65,7 +65,6 @@ files_libwaffle = files(
 )
 
 if not ['darwin', 'windows'].contains(host_machine.system())
-  files_libwaffle += files('linux/linux_dl.c', 'linux/linux_platform.c')
   files_libwaffle += files('posix/posix_platform.c')
 endif
 
@@ -183,7 +182,7 @@ if build_cgl
 endif
 
 include_libwaffle = include_directories(
-  'android', 'api', 'cgl', 'core', 'egl', 'glx', 'linux', 'posix',
+  'android', 'api', 'cgl', 'core', 'egl', 'glx', 'posix',
   'surfaceless_egl', 'wayland', 'wgl', 'win', 'x11', 'xegl'
 )
 
