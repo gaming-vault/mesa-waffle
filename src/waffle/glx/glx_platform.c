@@ -47,9 +47,6 @@ glx_platform_destroy(struct wcore_platform *wc_self)
     struct glx_platform *self = glx_platform(wc_self);
     bool ok = true;
 
-    if (!self)
-        return true;
-
     if (self->glxHandle) {
         if (dlclose(self->glxHandle)) {
             ok &= false;
