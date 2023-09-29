@@ -46,14 +46,12 @@ bool
 cgl_config_destroy(struct wcore_config *wc_self)
 {
     struct cgl_config *self = cgl_config(wc_self);
-    bool ok = true;
 
     if (self->pixel_format)
         CGLReleasePixelFormat(self->pixel_format);
 
-    ok &= wcore_config_teardown(wc_self);
     free(self);
-    return ok;
+    return true;
 }
 
 /// @brief Check the values of `attrs->context_*`.
@@ -247,9 +245,7 @@ cgl_config_choose(struct wcore_platform *wc_plat,
     if (!self)
         return NULL;
 
-    ok = wcore_config_init(&self->wcore, wc_dpy, attrs);
-    if (!ok)
-        goto error;
+    wcore_config_init(&self->wcore, wc_dpy, attrs);
 
     ok = cgl_config_fill_pixel_format_attrs(plat, attrs, pixel_attrs);
     if (!ok)

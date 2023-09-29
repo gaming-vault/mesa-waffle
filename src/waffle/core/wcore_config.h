@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,27 +58,14 @@ wcore_config(struct waffle_config *cfg) {
     return (struct wcore_config*) cfg;
 }
 
-static inline bool
+static inline void
 wcore_config_init(struct wcore_config *self,
                   struct wcore_display *display,
                   const struct wcore_config_attrs *attrs)
 {
-    assert(self);
-    assert(display);
-
     self->api.display_id = display->api.display_id;
     self->display = display;
     memcpy(&self->attrs, attrs, sizeof(*attrs));
-
-    return true;
-}
-
-static inline bool
-wcore_config_teardown(struct wcore_config *self)
-{
-    (void) self;
-    assert(self);
-    return true;
 }
 
 #ifdef __cplusplus

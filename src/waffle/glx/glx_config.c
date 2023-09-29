@@ -38,10 +38,8 @@
 bool
 glx_config_destroy(struct wcore_config *wc_self)
 {
-    bool ok = wcore_config_teardown(wc_self);
-
     free(glx_config(wc_self));
-    return ok;
+    return true;
 }
 
 /// @brief Check the values of `attrs->context_*`.
@@ -135,8 +133,6 @@ glx_config_choose(struct wcore_platform *wc_plat,
     int num_configs = 0;
     XVisualInfo *vi = NULL;
 
-    bool ok = true;
-
     if (!glx_config_check_context_attrs(dpy, attrs))
         return NULL;
 
@@ -144,9 +140,7 @@ glx_config_choose(struct wcore_platform *wc_plat,
     if (self == NULL)
         return NULL;
 
-    ok = wcore_config_init(&self->wcore, wc_dpy, attrs);
-    if (!ok)
-        goto error;
+    wcore_config_init(&self->wcore, wc_dpy, attrs);
 
     int attrib_list[] = {
         // From page 12 (18 of pdf) of the GLX 1.4 spec:
@@ -195,10 +189,9 @@ glx_config_choose(struct wcore_platform *wc_plat,
     self->glx_fbconfig = configs[0];
 
     // Set glx_fbconfig_id.
-    ok = !wrapped_glXGetFBConfigAttrib(plat, dpy->x11.xlib,
-                                       self->glx_fbconfig,
-                                       GLX_FBCONFIG_ID,
-                                       &self->glx_fbconfig_id);
+    bool ok =
+        !wrapped_glXGetFBConfigAttrib(plat, dpy->x11.xlib, self->glx_fbconfig,
+                                      GLX_FBCONFIG_ID, &self->glx_fbconfig_id);
     if (!ok) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "glxGetFBConfigAttrib failed");
         goto error;

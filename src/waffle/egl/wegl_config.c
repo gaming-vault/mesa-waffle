@@ -227,9 +227,7 @@ wegl_config_choose(struct wcore_platform *wc_plat,
     if (!config)
         return NULL;
 
-    ok = wcore_config_init(&config->wcore, wc_dpy, attrs);
-    if (!ok)
-        goto fail;
+    wcore_config_init(&config->wcore, wc_dpy, attrs);
 
     if (!check_context_attrs(dpy, attrs))
         goto fail;
@@ -255,8 +253,7 @@ bool
 wegl_config_destroy(struct wcore_config *wc_config)
 {
     struct wegl_config *config = wegl_config(wc_config);
-    bool result = wcore_config_teardown(wc_config);
 
     free(config);
-    return result;
+    return true;
 }

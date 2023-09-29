@@ -46,7 +46,6 @@ wgl_config_destroy(struct wcore_config *wc_self)
     if (self->window)
         ok &= wgl_window_priv_destroy(&self->window->wcore);
 
-    ok &= wcore_config_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -244,9 +243,7 @@ wgl_config_choose(struct wcore_platform *wc_plat,
     if (!self)
         return NULL;
 
-    ok = wcore_config_init(&self->wcore, wc_dpy, attrs);
-    if (!ok)
-        goto error;
+    wcore_config_init(&self->wcore, wc_dpy, attrs);
 
     wgl_config_set_pixeldescriptor(self, attrs);
 
