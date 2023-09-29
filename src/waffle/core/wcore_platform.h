@@ -29,7 +29,6 @@
 #include <stdio.h>
 #endif
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include "c99_compat.h"
@@ -201,18 +200,8 @@ wcore_dl_from_waffle_dl(struct wcore_platform *self, int32_t waffle_dl)
 static inline void
 wcore_platform_init(struct wcore_platform *self)
 {
-    (void) self;
-    assert(self);
-
 #ifdef WAFFLE_CMAKE
     fprintf(stderr, "Using the deprecated cmake build. Please switch to the "
                     "meson build or open a bug report.");
 #endif
-}
-
-static inline void
-wcore_platform_teardown(struct wcore_platform *self)
-{
-    (void) self;
-    assert(self);
 }

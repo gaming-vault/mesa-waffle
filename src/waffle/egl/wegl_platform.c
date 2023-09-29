@@ -25,6 +25,7 @@
 
 #define _POSIX_C_SOURCE 200112 // glib feature macro for unsetenv()
 
+#include <assert.h>
 #include <dlfcn.h>
 
 #include "wcore_error.h"
@@ -86,7 +87,6 @@ wegl_platform_teardown(struct wegl_platform *self)
     }
 
     posix_platform_teardown(&self->wcore);
-    wcore_platform_teardown(&self->wcore);
     return ok;
 }
 

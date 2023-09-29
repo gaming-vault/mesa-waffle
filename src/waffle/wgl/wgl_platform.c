@@ -50,7 +50,6 @@ wgl_platform_destroy(struct wcore_platform *wc_self)
         ok = UnregisterClass(self->class_name, GetModuleHandle(NULL));
 
     win_platform_teardown(wc_self);
-    wcore_platform_teardown(wc_self);
     free(self);
     return ok;
 }

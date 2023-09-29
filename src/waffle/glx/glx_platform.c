@@ -57,7 +57,6 @@ glx_platform_destroy(struct wcore_platform *wc_self)
     }
 
     posix_platform_teardown(wc_self);
-    wcore_platform_teardown(wc_self);
     free(self);
     return ok;
 }
