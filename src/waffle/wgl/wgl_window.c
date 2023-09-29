@@ -55,7 +55,6 @@ wgl_window_priv_destroy(struct wcore_window *wc_self)
         ok &= DestroyWindow(self->hWnd);
     }
 
-    ok &= wcore_window_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -114,9 +113,7 @@ wgl_window_priv_create(struct wcore_platform *wc_plat,
     if (!self)
         return NULL;
 
-    ok = wcore_window_init(&self->wcore, wc_config);
-    if (!ok)
-        goto error;
+    wcore_window_init(&self->wcore, wc_config);
 
     rect.left = 0;
     rect.top = 0;

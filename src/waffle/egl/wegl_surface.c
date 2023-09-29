@@ -41,11 +41,8 @@ wegl_window_init(struct wegl_surface *surf,
     struct wegl_display *dpy = wegl_display(wc_config->display);
     struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
     EGLint egl_render_buffer;
-    bool ok;
 
-    ok = wcore_window_init(&surf->wcore, wc_config);
-    if (!ok)
-        goto fail;
+    wcore_window_init(&surf->wcore, wc_config);
 
     if (config->wcore.attrs.double_buffered)
         egl_render_buffer = EGL_BACK_BUFFER;
@@ -81,11 +78,8 @@ wegl_pbuffer_init(struct wegl_surface *surf,
     struct wegl_config *config = wegl_config(wc_config);
     struct wegl_display *dpy = wegl_display(wc_config->display);
     struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
-    bool ok;
 
-    ok = wcore_window_init(&surf->wcore, wc_config);
-    if (!ok)
-        goto fail;
+    wcore_window_init(&surf->wcore, wc_config);
 
     // Note on pbuffers and double-buffering: The EGL spec says that pbuffers
     // are single-buffered.  But the spec also says that EGL_RENDER_BUFFER is
@@ -130,7 +124,6 @@ wegl_surface_teardown(struct wegl_surface *surf)
         }
     }
 
-    result &= wcore_window_teardown(&surf->wcore);
     return result;
 }
 

@@ -41,7 +41,6 @@ glx_window_destroy(struct wcore_window *wc_self)
     struct glx_window *self = glx_window(wc_self);
     bool ok = x11_window_teardown(&self->x11);
 
-    ok &= wcore_window_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -72,9 +71,7 @@ glx_window_create(struct wcore_platform *wc_plat,
     if (self == NULL)
         return NULL;
 
-    ok = wcore_window_init(&self->wcore, wc_config);
-    if (!ok)
-        goto error;
+    wcore_window_init(&self->wcore, wc_config);
 
     ok = x11_window_init(&self->x11,
                          &dpy->x11,
