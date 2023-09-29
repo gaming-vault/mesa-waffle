@@ -27,8 +27,6 @@
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
-
 #include "droid_display.h"
 #include "droid_platform.h"
 #include "droid_surfaceflingerlink.h"

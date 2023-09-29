@@ -23,12 +23,11 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include <dlfcn.h>
 #include <stdlib.h>
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
+#include "posix_platform.h"
 
 #include "wegl_config.h"
 #include "wegl_context.h"
@@ -44,62 +43,35 @@ static bool
 droid_platform_destroy(struct wcore_platform *wc_self)
 {
     struct droid_platform *self = droid_platform(wc_self);
-    bool ok = true;
 
     if (!self)
         return true;
 
-    if (self->linux)
-        ok &= linux_platform_destroy(self->linux);
-
-    ok &= wcore_platform_teardown(wc_self);
+    posix_platform_teardown(wc_self);
+    wcore_platform_teardown(wc_self);
     free(self);
-    return ok;
+    return true;
 }
 
 struct wcore_platform*
 droid_platform_create(void)
 {
+    static const char *dso_names[] = {
+        NULL,
+        "libGLESv1_CM.so",
+        "libGLESv2.so",
+    };
     struct droid_platform *self;
-    bool ok = true;
 
     self = wcore_calloc(sizeof(*self));
     if (self == NULL)
         return NULL;
 
-    ok = wcore_platform_init(&self->wcore);
-    if (!ok)
-        goto error;
-
-    self->linux = linux_platform_create();
-    if (!self->linux)
-        goto error;
+    wcore_platform_init(&self->wcore);
+    posix_platform_init(&self->wcore, dso_names);
 
     self->wcore.vtbl = &droid_platform_vtbl;
     return &self->wcore;
-
-error:
-    droid_platform_destroy(&self->wcore);
-    return NULL;
-}
-
-static bool
-droid_dl_can_open(
-        struct wcore_platform *wc_self,
-        int32_t waffle_dl)
-{
-    return linux_platform_dl_can_open(droid_platform(wc_self)->linux,
-                                      waffle_dl);
-}
-
-static void*
-droid_dl_sym(
-        struct wcore_platform *wc_self,
-        int32_t waffle_dl,
-        const char *name)
-{
-    return linux_platform_dl_sym(droid_platform(wc_self)->linux,
-                                 waffle_dl, name);
 }
 
 static const struct wcore_platform_vtbl droid_platform_vtbl = {
@@ -107,8 +79,8 @@ static const struct wcore_platform_vtbl droid_platform_vtbl = {
 
     .make_current = wegl_make_current,
     .get_proc_address = wegl_get_proc_address,
-    .dl_can_open = droid_dl_can_open,
-    .dl_sym = droid_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = droid_display_connect,

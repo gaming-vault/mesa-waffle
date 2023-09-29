@@ -30,11 +30,8 @@
 #include "wcore_platform.h"
 #include "wcore_util.h"
 
-struct linux_platform;
-
 struct droid_platform {
     struct wcore_platform wcore;
-    struct linux_platform *linux;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(droid_platform,
