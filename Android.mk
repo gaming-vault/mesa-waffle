@@ -53,6 +53,7 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/src/waffle/core/ \
     $(LOCAL_PATH)/src/waffle/egl/ \
     $(LOCAL_PATH)/src/waffle/linux/ \
+    $(LOCAL_PATH)/src/waffle/posix/ \
     $(LOCAL_PATH)/src/waffle/droid/ \
     $(LOCAL_PATH)/third_party/khronos/ \
     $(LOCAL_PATH)/third_party/threads/
@@ -77,6 +78,7 @@ LOCAL_SRC_FILES := \
     src/waffle/api/waffle_dl.c \
     src/waffle/linux/linux_dl.c \
     src/waffle/linux/linux_platform.c \
+    src/waffle/posix/posix_platform.c \
     src/waffle/egl/wegl_config.c \
     src/waffle/egl/wegl_context.c \
     src/waffle/egl/wegl_display.c \

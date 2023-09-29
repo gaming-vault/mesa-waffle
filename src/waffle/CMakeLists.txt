@@ -23,6 +23,7 @@ include_directories(
     egl
     glx
     linux
+    posix
     surfaceless_egl
     wayland
     wgl
@@ -123,6 +124,9 @@ if(waffle_on_linux)
     list(APPEND waffle_sources
         linux/linux_dl.c
         linux/linux_platform.c
+        )
+    list(APPEND waffle_sources
+        posix/posix_platform.c
         )
     list(APPEND waffle_libdeps
         dl
