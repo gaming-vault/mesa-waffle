@@ -64,10 +64,6 @@ files_libwaffle = files(
   'core/wcore_util.c',
 )
 
-if not ['darwin', 'windows'].contains(host_machine.system())
-  files_libwaffle += files('posix/posix_platform.c')
-endif
-
 if build_x11_egl or build_wayland or build_gbm or build_surfaceless
   files_libwaffle += files(
     'egl/wegl_config.c',
@@ -76,6 +72,7 @@ if build_x11_egl or build_wayland or build_gbm or build_surfaceless
     'egl/wegl_platform.c',
     'egl/wegl_util.c',
     'egl/wegl_surface.c',
+    'posix/posix_platform.c',
   )
 endif
 
@@ -152,19 +149,18 @@ if build_glx
     'glx/glx_display.c',
     'glx/glx_platform.c',
     'glx/glx_window.c',
+    'posix/posix_platform.c',
   )
 endif
 
 if build_wgl
-  files_libwaffle += files(
-    'win/win_platform.c',
-  )
   files_libwaffle += files(
     'wgl/wgl_config.c',
     'wgl/wgl_context.c',
     'wgl/wgl_display.c',
     'wgl/wgl_platform.c',
     'wgl/wgl_window.c',
+    'win/win_platform.c',
   )
 endif
 
@@ -177,8 +173,8 @@ if build_cgl
     'cgl/cgl_platform.m',
     'cgl/cgl_window.m',
     'cgl/WaffleGLView.m',
+    'posix/posix_platform.c',
   )
-  files_libwaffle += files('posix/posix_platform.c')
 endif
 
 include_libwaffle = include_directories(
