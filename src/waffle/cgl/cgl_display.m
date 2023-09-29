@@ -34,10 +34,9 @@ bool
 cgl_display_destroy(struct wcore_display *wc_self)
 {
     struct cgl_display *self = cgl_display(wc_self);
-    bool ok = wcore_display_teardown(&self->wcore);
 
     free(self);
-    return ok;
+    return true;
 }
 
 
@@ -46,15 +45,12 @@ cgl_display_connect(struct wcore_platform *wc_plat,
                     const char *name)
 {
     struct cgl_display *self;
-    bool ok = true;
 
     self = wcore_calloc(sizeof(*self));
     if (!self)
         return NULL;
 
-    ok = wcore_display_init(&self->wcore, wc_plat);
-    if (!ok)
-        goto error;
+    wcore_display_init(&self->wcore, wc_plat);
 
     return &self->wcore;
 

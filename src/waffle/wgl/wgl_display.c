@@ -24,6 +24,7 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "c99_compat.h"
+#include <assert.h>
 #include <stdlib.h>
 #include <windows.h>
 
@@ -51,7 +52,6 @@ wgl_display_destroy(struct wcore_display *wc_self)
         ok &= DestroyWindow(self->hWnd);
     }
 
-    ok &= wcore_display_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -208,9 +208,7 @@ wgl_display_connect(struct wcore_platform *wc_plat,
     if (!self)
         return NULL;
 
-    ok = wcore_display_init(&self->wcore, wc_plat);
-    if (!ok)
-        goto error;
+    wcore_display_init(&self->wcore, wc_plat);
 
     ok = wgl_display_create_window(wgl_platform(wc_plat), self);
     if (!ok)

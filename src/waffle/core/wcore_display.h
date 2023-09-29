@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <assert.h>
 #include "c99_compat.h"
 #include "threads.h"
 
@@ -56,18 +55,8 @@ wcore_display(struct waffle_display *dpy) {
     return (struct wcore_display*) dpy;
 }
 
-bool
-wcore_display_init(struct wcore_display *self,
-                   struct wcore_platform *platform);
-
-
-static inline bool
-wcore_display_teardown(struct wcore_display *self)
-{
-    (void) self;
-    assert(self);
-    return true;
-}
+void
+wcore_display_init(struct wcore_display *self, struct wcore_platform *platform);
 
 #ifdef __cplusplus
 }

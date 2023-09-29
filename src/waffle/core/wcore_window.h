@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include <assert.h>
+
 #include "wcore_config.h"
 #include "wcore_util.h"
 

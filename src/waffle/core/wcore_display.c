@@ -23,7 +23,6 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include <assert.h>
 #include <stdio.h>
 
 #include "wcore_display.h"
@@ -36,15 +35,11 @@ wcore_display_init_once(void)
     mtx_init(&mutex, mtx_plain);
 }
 
-bool
-wcore_display_init(struct wcore_display *self,
-                   struct wcore_platform *platform)
+void
+wcore_display_init(struct wcore_display *self, struct wcore_platform *platform)
 {
     static size_t id_counter = 0;
     static once_flag flag = ONCE_FLAG_INIT;
-
-    assert(self);
-    assert(platform);
 
     call_once(&flag, wcore_display_init_once);
     mtx_lock(&mutex);
@@ -57,6 +52,4 @@ wcore_display_init(struct wcore_display *self,
         fprintf(stderr, "waffle: error: internal counter wrapped to 0\n");
         abort();
     }
-
-    return true;
 }

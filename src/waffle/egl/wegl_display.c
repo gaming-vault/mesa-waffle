@@ -104,11 +104,8 @@ wegl_display_init(struct wegl_display *dpy,
                   void *native_display)
 {
     struct wegl_platform *plat = wegl_platform(wc_plat);
-    bool ok;
 
-    ok = wcore_display_init(&dpy->wcore, wc_plat);
-    if (!ok)
-        goto fail;
+    wcore_display_init(&dpy->wcore, wc_plat);
 
     if (wegl_platform_can_use_eglGetPlatformDisplay(plat)) {
         dpy->egl = plat->eglGetPlatformDisplay(plat->egl_platform,
@@ -132,7 +129,8 @@ wegl_display_init(struct wegl_display *dpy,
         }
     }
 
-    ok = plat->eglInitialize(dpy->egl, &dpy->major_version, &dpy->minor_version);
+    bool ok =
+        plat->eglInitialize(dpy->egl, &dpy->major_version, &dpy->minor_version);
     if (!ok) {
         wegl_emit_error(plat, "eglInitialize");
         goto fail;
