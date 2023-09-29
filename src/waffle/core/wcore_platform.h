@@ -141,10 +141,62 @@ struct wcore_platform_vtbl {
     } window;
 };
 
+struct wcore_dl {
+    /// @brief For example, "libGLESv2.so.2".
+    const char *name;
+
+    /// @brief The library obtained with dlopen().
+    ///
+    /// The library is initialized if and only if `dl != NULL`.
+    void *handle;
+};
+
 struct wcore_platform {
     const struct wcore_platform_vtbl *vtbl;
     enum waffle_enum waffle_platform; // WAFFLE_PLATFORM_*
+    struct wcore_dl gl;
+    struct wcore_dl gles1;
+    struct wcore_dl gles2;
 };
+
+// XXX: Returns non-null, annotate as such.
+static inline const char *
+wcore_name_from_waffle_dl(int32_t waffle_dl)
+{
+    switch (waffle_dl) {
+    case WAFFLE_DL_OPENGL:
+        return "OpenGL";
+    case WAFFLE_DL_OPENGL_ES1:
+        return "OpenGL ES1";
+    case WAFFLE_DL_OPENGL_ES2:
+        return "OpenGL ES2";
+    case WAFFLE_DL_OPENGL_ES3:
+        return "OpenGL ES3";
+    default:
+        // XXX: shut-up static analysis tools.
+        // There should be a better way.
+        return NULL;
+    }
+}
+
+// XXX: takes a non-null, annotate as such
+static inline struct wcore_dl *
+wcore_dl_from_waffle_dl(struct wcore_platform *self, int32_t waffle_dl)
+{
+    switch (waffle_dl) {
+    case WAFFLE_DL_OPENGL:
+        return &self->gl;
+    case WAFFLE_DL_OPENGL_ES1:
+        return &self->gles1;
+    case WAFFLE_DL_OPENGL_ES2:
+    case WAFFLE_DL_OPENGL_ES3:
+        return &self->gles2;
+    default:
+        // XXX: shut-up static analysis tools.
+        // There should be a better way.
+        return NULL;
+    }
+}
 
 static inline bool
 wcore_platform_init(struct wcore_platform *self)
