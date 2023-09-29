@@ -40,9 +40,6 @@ wgl_context_destroy(struct wcore_context *wc_self)
     struct wgl_context *self = wgl_context(wc_self);
     bool ok = true;
 
-    if (!self)
-        return true;
-
     if (self->hglrc)
         ok &= wglDeleteContext(self->hglrc);
 

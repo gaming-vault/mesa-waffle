@@ -37,9 +37,6 @@ wgl_window_destroy(struct wcore_window *wc_self)
 {
     struct wgl_window *self = wgl_window(wc_self);
 
-    assert(self);
-    assert(self->hWnd);
-
     self->created = false;
     ShowWindow(self->hWnd, SW_HIDE);
     return true;
@@ -50,9 +47,6 @@ wgl_window_priv_destroy(struct wcore_window *wc_self)
 {
     struct wgl_window *self = wgl_window(wc_self);
     bool ok = true;
-
-    if (!self)
-        return true;
 
     if (self->hWnd) {
         if (self->hDC) {
@@ -166,9 +160,6 @@ wgl_window_show(struct wcore_window *wc_self)
 {
     struct wgl_window *self = wgl_window(wc_self);
 
-    assert(self);
-    assert(self->hWnd);
-
     // If the window was previously hidden the function returns zero,
     // and non-zero otherwise.
     // XXX: Use SW_SHOW or SW_SHOWDEFAULT, SW_SHOWNORMAL ?
@@ -183,9 +174,6 @@ wgl_window_resize(struct wcore_window *wc_self,
     struct wgl_window *self = wgl_window(wc_self);
     RECT rect;
     bool ok;
-
-    assert(self);
-    assert(self->hWnd);
 
     rect.left = 0;
     rect.top = 0;
@@ -217,9 +205,6 @@ bool
 wgl_window_swap_buffers(struct wcore_window *wc_self)
 {
     struct wgl_window *self = wgl_window(wc_self);
-
-    assert(self);
-    assert(self->hDC);
 
     return SwapBuffers(self->hDC);
 }
