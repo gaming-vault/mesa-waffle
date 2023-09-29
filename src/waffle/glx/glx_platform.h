@@ -31,11 +31,8 @@
 #include "wcore_platform.h"
 #include "wcore_util.h"
 
-struct linux_platform;
-
 struct glx_platform {
     struct wcore_platform wcore;
-    struct linux_platform *linux;
 
     // glX function pointers
     void *glxHandle;

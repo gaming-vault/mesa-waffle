@@ -27,8 +27,6 @@
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
-
 #include "glx_display.h"
 #include "glx_platform.h"
 #include "glx_wrappers.h"

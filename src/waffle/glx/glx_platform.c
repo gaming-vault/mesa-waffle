@@ -23,12 +23,12 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include <stdlib.h>
 #include <dlfcn.h>
+#include <stdlib.h>
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
+#include "posix_platform.h"
 
 #include "glx_config.h"
 #include "glx_context.h"
@@ -46,17 +46,12 @@ glx_platform_destroy(struct wcore_platform *wc_self)
 {
     struct glx_platform *self = glx_platform(wc_self);
     bool ok = true;
-    int error = 0;
 
     if (!self)
         return true;
 
-    if (self->linux)
-        ok &= linux_platform_destroy(self->linux);
-
     if (self->glxHandle) {
-        error = dlclose(self->glxHandle);
-        if (error) {
+        if (dlclose(self->glxHandle)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -64,7 +59,8 @@ glx_platform_destroy(struct wcore_platform *wc_self)
         }
     }
 
-    ok &= wcore_platform_teardown(wc_self);
+    posix_platform_teardown(wc_self);
+    wcore_platform_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -72,16 +68,19 @@ glx_platform_destroy(struct wcore_platform *wc_self)
 struct wcore_platform*
 glx_platform_create(void)
 {
+    static const char *dso_names[] = {
+        "libGL.so.1",
+        "libGLESv1_CM.so.1",
+        "libGLESv2.so.2",
+    };
     struct glx_platform *self;
-    bool ok = true;
 
     self = wcore_calloc(sizeof(*self));
     if (self == NULL)
         return NULL;
 
-    ok = wcore_platform_init(&self->wcore);
-    if (!ok)
-        goto error;
+    wcore_platform_init(&self->wcore);
+    posix_platform_init(&self->wcore, dso_names);
 
     self->glxHandle = dlopen(libGL_filename, RTLD_LAZY | RTLD_LOCAL);
     if (!self->glxHandle) {
@@ -113,10 +112,6 @@ glx_platform_create(void)
 
     RETRIEVE_GLX_SYMBOL(glXSwapBuffers);
 #undef RETRIEVE_GLX_SYMBOL
-
-    self->linux = linux_platform_create();
-    if (!self->linux)
-        goto error;
 
     self->glXCreateContextAttribsARB = (PFNGLXCREATECONTEXTATTRIBSARBPROC) self->glXGetProcAddress((const uint8_t*) "glXCreateContextAttribsARB");
 
@@ -156,31 +151,13 @@ glx_platform_get_proc_address(struct wcore_platform *wc_self,
     return self->glXGetProcAddress((const GLubyte*) name);
 }
 
-static bool
-glx_platform_dl_can_open(struct wcore_platform *wc_self,
-                         int32_t waffle_dl)
-{
-    return linux_platform_dl_can_open(glx_platform(wc_self)->linux,
-                                      waffle_dl);
-}
-
-static void*
-glx_platform_dl_sym(struct wcore_platform *wc_self,
-                    int32_t waffle_dl,
-                    const char *name)
-{
-    return linux_platform_dl_sym(glx_platform(wc_self)->linux,
-                                              waffle_dl,
-                                              name);
-}
-
 static const struct wcore_platform_vtbl glx_platform_vtbl = {
     .destroy = glx_platform_destroy,
 
     .make_current = glx_platform_make_current,
     .get_proc_address = glx_platform_get_proc_address,
-    .dl_can_open = glx_platform_dl_can_open,
-    .dl_sym = glx_platform_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = glx_display_connect,
