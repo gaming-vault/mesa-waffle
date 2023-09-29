@@ -44,9 +44,6 @@ droid_platform_destroy(struct wcore_platform *wc_self)
 {
     struct droid_platform *self = droid_platform(wc_self);
 
-    if (!self)
-        return true;
-
     posix_platform_teardown(wc_self);
     wcore_platform_teardown(wc_self);
     free(self);

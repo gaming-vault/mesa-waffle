@@ -88,9 +88,6 @@ droid_window_destroy(struct wcore_window *wc_self)
     struct droid_display *dpy;
     bool ok = true;
 
-    if (!self)
-        return ok;
-
     dpy = droid_display(self->wegl.wcore.display);
 
     ok &= wegl_surface_teardown(&self->wegl);
@@ -105,9 +102,6 @@ droid_window_show(struct wcore_window *wc_self)
     struct droid_window *self = droid_window(wc_self);
     struct droid_display *dpy;
 
-    if (!self)
-        return false;
-
     dpy = droid_display(wc_self->display);
 
     return droid_show_surface(dpy->pSFContainer, self->pANWContainer);
@@ -120,9 +114,6 @@ droid_window_resize(struct wcore_window *wc_self,
 {
     struct droid_window *self = droid_window(wc_self);
     struct droid_display *dpy;
-
-    if (!self)
-        return false;
 
     dpy = droid_display(wc_self->display);
 
