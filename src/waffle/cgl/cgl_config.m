@@ -45,13 +45,8 @@
 bool
 cgl_config_destroy(struct wcore_config *wc_self)
 {
-    struct cgl_config *self;
+    struct cgl_config *self = cgl_config(wc_self);
     bool ok = true;
-
-    if (wc_self == NULL)
-        return ok;
-
-    self = cgl_config(wc_self);
 
     if (self->pixel_format)
         CGLReleasePixelFormat(self->pixel_format);

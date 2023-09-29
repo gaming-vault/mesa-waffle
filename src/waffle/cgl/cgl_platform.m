@@ -42,9 +42,6 @@ cgl_platform_destroy(struct wcore_platform *wc_self)
 {
     struct cgl_platform *self = cgl_platform(wc_self);
 
-    if (!self)
-        return true;
-
     posix_platform_teardown(wc_self);
     wcore_platform_teardown(wc_self);
     free(self);
