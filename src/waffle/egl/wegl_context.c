@@ -246,9 +246,6 @@ wegl_context_teardown(struct wegl_context *ctx)
 {
     bool result = true;
 
-    if (!ctx)
-        return result;
-
     if (ctx->egl != EGL_NO_CONTEXT) {
         struct wegl_display *dpy = wegl_display(ctx->wcore.display);
         struct wegl_platform *plat = wegl_platform(dpy->wcore.platform);
@@ -266,12 +263,9 @@ wegl_context_teardown(struct wegl_context *ctx)
 bool
 wegl_context_destroy(struct wcore_context *wc_ctx)
 {
-    bool result = true;
+    struct wegl_context *ctx = wegl_context(wc_ctx);
+    bool result = wegl_context_teardown(ctx);
 
-    if (wc_ctx) {
-        struct wegl_context *ctx = wegl_context(wc_ctx);
-        result = wegl_context_teardown(ctx);
-        free(ctx);
-    }
+    free(ctx);
     return result;
 }
