@@ -23,15 +23,15 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
+#include "c99_compat.h"
 #include <stdlib.h>
 #include <windows.h>
-#include "c99_compat.h"
 
 #include "wcore_error.h"
 
+#include "win_platform.h"
+
 #include "wgl_display.h"
-#include "wgl_dl.h"
 #include "wgl_platform.h"
 
 bool
@@ -116,7 +116,8 @@ wgl_display_hardware_render(struct wgl_display *dpy)
     PFNGLGETSTRINGPROC glGetString_func;
     const GLubyte *gl_renderer;
 
-    glGetString_func = wgl_dl_sym(dpy->wcore.platform, WAFFLE_DL_OPENGL, "glGetString");
+    glGetString_func = win_platform_dlsym(dpy->wcore.platform, WAFFLE_DL_OPENGL,
+                                          "glGetString");
     if (!glGetString_func)
         return false;
 

@@ -28,10 +28,11 @@
 
 #include "wcore_error.h"
 
+#include "win_platform.h"
+
 #include "wgl_config.h"
 #include "wgl_context.h"
 #include "wgl_display.h"
-#include "wgl_dl.h"
 #include "wgl_platform.h"
 #include "wgl_window.h"
 
@@ -48,13 +49,11 @@ wgl_platform_destroy(struct wcore_platform *wc_self)
     if (!self)
         return true;
 
-    if (self->dl_gl)
-        ok &= wgl_dl_close(wc_self);
-
     if (self->class_name)
-        ok &= UnregisterClass(self->class_name, GetModuleHandle(NULL));
+        ok = UnregisterClass(self->class_name, GetModuleHandle(NULL));
 
-    ok &= wcore_platform_teardown(wc_self);
+    win_platform_teardown(wc_self);
+    wcore_platform_teardown(wc_self);
     free(self);
     return ok;
 }
@@ -94,19 +93,17 @@ struct wcore_platform*
 wgl_platform_create(void)
 {
     struct wgl_platform *self;
-    bool ok;
 
     self = wcore_calloc(sizeof(*self));
     if (!self)
         return NULL;
 
-    ok = wcore_platform_init(&self->wcore);
-    if (!ok)
+    wcore_platform_init(&self->wcore);
+    win_platform_init(&self->wcore);
+
+    if (!wgl_platform_register_class(wfl_class_name))
         goto error;
 
-    ok = wgl_platform_register_class(wfl_class_name);
-    if (!ok)
-        goto error;
     self->class_name = wfl_class_name;
 
     self->wcore.vtbl = &wgl_platform_vtbl;
@@ -140,8 +137,8 @@ static const struct wcore_platform_vtbl wgl_platform_vtbl = {
 
     .make_current = wgl_make_current,
     .get_proc_address = wgl_get_proc_address,
-    .dl_can_open = wgl_dl_can_open,
-    .dl_sym = wgl_dl_sym,
+    .dl_can_open = win_platform_can_dlopen,
+    .dl_sym = win_platform_dlsym,
 
     .display = {
         .connect = wgl_display_connect,

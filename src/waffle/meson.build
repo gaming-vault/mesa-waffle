@@ -157,10 +157,12 @@ endif
 
 if build_wgl
   files_libwaffle += files(
+    'win/win_platform.c',
+  )
+  files_libwaffle += files(
     'wgl/wgl_config.c',
     'wgl/wgl_context.c',
     'wgl/wgl_display.c',
-    'wgl/wgl_dl.c',
     'wgl/wgl_platform.c',
     'wgl/wgl_window.c',
   )
@@ -181,7 +183,7 @@ endif
 
 include_libwaffle = include_directories(
   'android', 'api', 'cgl', 'core', 'egl', 'glx', 'linux',
-  'surfaceless_egl', 'wayland', 'wgl', 'x11', 'xegl'
+  'surfaceless_egl', 'wayland', 'wgl', 'win', 'x11', 'xegl'
 )
 
 _ver = meson.project_version().split('.')

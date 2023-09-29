@@ -36,9 +36,6 @@ struct wgl_platform {
     /// For example, 0x0501 indicates Windows XP.
     int32_t system_version_full;
 
-    /// @brief The OpenGL library obtained with LoadLibraryA().
-    void *dl_gl;
-
     /// @brief The class name of the waffle windows.
     const char *class_name;
 };

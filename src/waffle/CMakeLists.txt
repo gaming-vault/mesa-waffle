@@ -26,6 +26,7 @@ include_directories(
     surfaceless_egl
     wayland
     wgl
+    win
     x11
     xegl
 
@@ -195,10 +196,12 @@ endif()
 
 if(waffle_on_windows)
     list(APPEND waffle_sources
+        win/win_platform.c
+        )
+    list(APPEND waffle_sources
         wgl/wgl_config.c
         wgl/wgl_context.c
         wgl/wgl_display.c
-        wgl/wgl_dl.c
         wgl/wgl_platform.c
         wgl/wgl_window.c
         )

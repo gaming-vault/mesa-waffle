@@ -1,4 +1,4 @@
-// Copyright 2014 Emil Velikov
+// Copyright 2014-2023 Emil Velikov
 //
 // All rights reserved.
 //
@@ -30,14 +30,16 @@
 
 struct wcore_platform;
 
-bool
-wgl_dl_can_open(struct wcore_platform *wc_plat,
-                int32_t waffle_dl);
+void
+win_platform_init(struct wcore_platform *wc_plat);
 
-void*
-wgl_dl_sym(struct wcore_platform *wc_plat,
-          int32_t waffle_dl,
-          const char *name);
+void
+win_platform_teardown(struct wcore_platform *wc_plat);
 
 bool
-wgl_dl_close(struct wcore_platform *wc_plat);
+win_platform_can_dlopen(struct wcore_platform *wc_plat, int32_t waffle_dl);
+
+void *
+win_platform_dlsym(struct wcore_platform *wc_plat,
+                   int32_t waffle_dl,
+                   const char *name);

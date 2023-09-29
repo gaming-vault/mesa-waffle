@@ -20,7 +20,7 @@ IncludeCategories:
     Priority:        7
   - Regex:           '^"x11'
     Priority:        6
-  - Regex:           '^"linux'
+  - Regex:           '^"(linux|win)'
     Priority:        5
   - Regex:           '^"wcore'
     Priority:        4
