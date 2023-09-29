@@ -53,14 +53,9 @@ wayland_platform_destroy(struct wcore_platform *wc_self)
 {
     struct wayland_platform *self = wayland_platform(wegl_platform(wc_self));
     bool ok = true;
-    int error;
-
-    if (!self)
-        return true;
 
     if (self->dl_wl_egl) {
-        error = dlclose(self->dl_wl_egl);
-        if (error) {
+        if (dlclose(self->dl_wl_egl)) {
             ok &= false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
