@@ -36,12 +36,10 @@ bool
 cgl_context_destroy(struct wcore_context *wc_self)
 {
     struct cgl_context *self = cgl_context(wc_self);
-    bool ok = true;
 
     [self->ns release];
-    ok &= wcore_context_teardown(wc_self);
     free(self);
-    return ok;
+    return true;
 }
 
 struct wcore_context*
@@ -56,20 +54,17 @@ cgl_context_create(struct wcore_platform *wc_plat,
     CGLContextObj cgl_self = NULL;
     CGLContextObj cgl_share_ctx = NULL;
 
-    int error = 0;
-
     self = wcore_calloc(sizeof(*self));
     if (!self)
         return NULL;
 
-    error = !wcore_context_init(&self->wcore, wc_config);
-    if (error)
-        goto fail;
+    wcore_context_init(&self->wcore, wc_config);
 
     if (share_ctx)
         cgl_share_ctx = [share_ctx->ns CGLContextObj];
 
-    error = CGLCreateContext(config->pixel_format, cgl_share_ctx, &cgl_self);
+    int error =
+        CGLCreateContext(config->pixel_format, cgl_share_ctx, &cgl_self);
     if (error) {
         cgl_error_failed_func("CGLCreateContext", error);
         goto fail;

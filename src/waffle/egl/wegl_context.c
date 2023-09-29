@@ -200,11 +200,8 @@ wegl_context_init(struct wegl_context *ctx,
 {
     struct wegl_config *config = wegl_config(wc_config);
     struct wegl_context *share_ctx = wegl_context(wc_share_ctx);
-    bool ok;
 
-    ok = wcore_context_init(&ctx->wcore, &config->wcore);
-    if (!ok)
-        goto fail;
+    wcore_context_init(&ctx->wcore, &config->wcore);
 
     ctx->egl = create_real_context(config,
                                    share_ctx
@@ -256,7 +253,6 @@ wegl_context_teardown(struct wegl_context *ctx)
         }
     }
 
-    result &= wcore_context_teardown(&ctx->wcore);
     return result;
 }
 

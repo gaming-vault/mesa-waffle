@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -54,24 +53,10 @@ wcore_context(struct waffle_context *ctx) {
     return (struct wcore_context*) ctx;
 }
 
-static inline bool
-wcore_context_init(struct wcore_context *self,
-                   struct wcore_config *config)
+static inline void
+wcore_context_init(struct wcore_context *self, struct wcore_config *config)
 {
-    assert(self);
-    assert(config);
-
     self->api.display_id = config->display->api.display_id;
     self->context_api = config->attrs.context_api;
     self->display = config->display;
-
-    return true;
-}
-
-static inline bool
-wcore_context_teardown(struct wcore_context *self)
-{
-    (void) self;
-    assert(self);
-    return true;
 }
