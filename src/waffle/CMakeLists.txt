@@ -88,11 +88,13 @@ if(waffle_on_mac)
         cgl/cgl_config.m
         cgl/cgl_context.m
         cgl/cgl_display.m
-        cgl/cgl_dl.m
         cgl/cgl_error.m
         cgl/cgl_platform.m
         cgl/cgl_window.m
         cgl/WaffleGLView.m
+        )
+    list(APPEND waffle_sources
+        posix/posix_platform.c
         )
     list(APPEND waffle_libdeps
         ${OPENGL_gl_LIBRARY}

@@ -38,9 +38,6 @@ struct cgl_platform {
     ///
     /// For example, 0x0a09 indicates OS X 10.9 Mavericks.
     int32_t system_version_full;
-
-    /// @brief The OpenGL library obtained with dlopen().
-    void *dl_gl;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(cgl_platform,

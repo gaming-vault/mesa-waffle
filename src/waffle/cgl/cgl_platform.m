@@ -27,10 +27,11 @@
 
 #include "wcore_error.h"
 
+#include "posix_platform.h"
+
 #include "cgl_config.h"
 #include "cgl_context.h"
 #include "cgl_display.h"
-#include "cgl_dl.h"
 #include "cgl_platform.h"
 #include "cgl_window.h"
 
@@ -40,17 +41,14 @@ static bool
 cgl_platform_destroy(struct wcore_platform *wc_self)
 {
     struct cgl_platform *self = cgl_platform(wc_self);
-    bool ok = true;
 
     if (!self)
-        return ok;
+        return true;
 
-    if (self->dl_gl)
-        ok &= cgl_dl_close(&self->wcore);
-
-    ok &= wcore_platform_teardown(wc_self);
+    posix_platform_teardown(wc_self);
+    wcore_platform_teardown(wc_self);
     free(self);
-    return ok;
+    return true;
 }
 
 static bool
@@ -93,19 +91,19 @@ cgl_platform_set_system_version(struct cgl_platform *self)
 struct wcore_platform*
 cgl_platform_create(void)
 {
+    static const char *dso_names[3] = {
+        "/System/Library/Frameworks/OpenGL.framework/Versions/Current/OpenGL",
+    };
     struct cgl_platform *self;
-    bool ok = true;
 
     self = wcore_calloc(sizeof(*self));
     if (!self)
         return NULL;
 
-    ok = wcore_platform_init(&self->wcore);
-    if (!ok)
-        goto error;
+    wcore_platform_init(&self->wcore);
+    posix_platform_init(&self->wcore, dso_names);
 
-    ok = cgl_platform_set_system_version(self);
-    if (!ok)
+    if (!cgl_platform_set_system_version(self))
         goto error;
 
     if (self->system_version_full <= 0x104) {
@@ -152,7 +150,7 @@ cgl_get_proc_address(struct wcore_platform *wc_self, const char *name)
     // least surprise here. The only supported API on CGL is OpenGL, so assume
     // the user called waffle_get_proc_address() to obtain an OpenGL function
     // pointer.
-    return cgl_dl_sym(wc_self, WAFFLE_DL_OPENGL, name);
+    return posix_platform_dlsym(wc_self, WAFFLE_DL_OPENGL, name);
 }
 
 static const struct wcore_platform_vtbl cgl_platform_vtbl = {
@@ -160,8 +158,8 @@ static const struct wcore_platform_vtbl cgl_platform_vtbl = {
 
     .make_current = cgl_make_current,
     .get_proc_address = cgl_get_proc_address,
-    .dl_can_open = cgl_dl_can_open,
-    .dl_sym = cgl_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = cgl_display_connect,
