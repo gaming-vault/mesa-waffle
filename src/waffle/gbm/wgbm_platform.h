@@ -45,11 +45,8 @@
     f(void                , gbm_surface_release_buffer       ,  true, (struct gbm_surface *surface, struct gbm_bo *bo)) \
     f(struct gbm_surface *, gbm_surface_create_with_modifiers, false, (struct gbm_device *gbm, uint32_t width, uint32_t height, uint32_t format, const uint64_t *modifiers, const unsigned int count))
 
-struct linux_platform;
-
 struct wgbm_platform {
     struct wegl_platform wegl;
-    struct linux_platform *linux;
 
     // GBM function pointers
     void *gbmHandle;
@@ -84,12 +81,3 @@ wgbm_platform_create(void);
 
 bool
 wgbm_platform_destroy(struct wcore_platform *wc_self);
-
-bool
-wgbm_dl_can_open(struct wcore_platform *wc_self,
-                 int32_t waffle_dl);
-
-void*
-wgbm_dl_sym(struct wcore_platform *wc_self,
-            int32_t waffle_dl,
-            const char *name);

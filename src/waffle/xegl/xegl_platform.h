@@ -34,11 +34,8 @@
 #include "wegl_platform.h"
 #include "wcore_util.h"
 
-struct linux_platform;
-
 struct xegl_platform {
     struct wegl_platform wegl;
-    struct linux_platform *linux;
 };
 
 DEFINE_CONTAINER_CAST_FUNC(xegl_platform,

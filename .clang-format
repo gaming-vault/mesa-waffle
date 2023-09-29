@@ -14,7 +14,7 @@ ContinuationIndentWidth: 4
 Cpp11BracedListStyle: false
 IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex:           '^"(droid|cgl|wgbm|glx|nacl|sl|wayland|wl|wgl)'
+  - Regex:           '^"(droid|cgl|wgbm|glx|nacl|sl|xegl|wayland|wl|wgl)'
     Priority:        8
   - Regex:           '^"wegl'
     Priority:        7

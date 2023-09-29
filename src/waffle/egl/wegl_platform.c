@@ -28,8 +28,10 @@
 #include <dlfcn.h>
 
 #include "wcore_error.h"
-#include "wegl_platform.h"
 
+#include "posix_platform.h"
+
+#include "wegl_platform.h"
 
 #ifdef WAFFLE_HAS_ANDROID
 static const char *libEGL_filename = "libEGL.so";
@@ -67,7 +69,6 @@ bool
 wegl_platform_teardown(struct wegl_platform *self)
 {
     bool ok = true;
-    int error = 0;
 
     if (!wegl_platform_can_use_eglGetPlatformDisplay(self) &&
         !wegl_platform_can_use_eglGetPlatformDisplayEXT(self) &&
@@ -76,8 +77,7 @@ wegl_platform_teardown(struct wegl_platform *self)
     }
 
     if (self->eglHandle) {
-        error = dlclose(self->eglHandle);
-        if (error) {
+        if (dlclose(self->eglHandle)) {
             ok = false;
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                          "dlclose(\"%s\") failed: %s",
@@ -85,18 +85,23 @@ wegl_platform_teardown(struct wegl_platform *self)
         }
     }
 
-    ok &= wcore_platform_teardown(&self->wcore);
+    posix_platform_teardown(&self->wcore);
+    wcore_platform_teardown(&self->wcore);
     return ok;
 }
 
 bool
 wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
 {
-    bool ok;
+    static const char *dso_names[] = {
+        "libGL.so.1",
+        "libGLESv1_CM.so.1",
+        "libGLESv2.so.2",
+    };
+    bool ok = true;
 
-    ok = wcore_platform_init(&self->wcore);
-    if (!ok)
-        goto error;
+    wcore_platform_init(&self->wcore);
+    posix_platform_init(&self->wcore, dso_names);
 
     self->egl_platform = egl_platform;
 

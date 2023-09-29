@@ -35,14 +35,11 @@
 #include "wegl_platform.h"
 #include "wcore_util.h"
 
-struct linux_platform;
 struct wl_egl_window;
 struct wl_surface;
 
 struct wayland_platform {
     struct wegl_platform wegl;
-    struct linux_platform *linux;
-
 
     void *dl_wl_egl;
 

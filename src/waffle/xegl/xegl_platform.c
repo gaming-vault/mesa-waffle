@@ -27,12 +27,12 @@
 
 #include "wcore_error.h"
 
+#include "posix_platform.h"
+
 #include "wegl_config.h"
 #include "wegl_context.h"
 #include "wegl_platform.h"
 #include "wegl_util.h"
-
-#include "linux_platform.h"
 
 #include "xegl_display.h"
 #include "xegl_platform.h"
@@ -48,9 +48,6 @@ xegl_platform_destroy(struct wcore_platform *wc_self)
 
     if (!self)
         return true;
-
-    if (self->linux)
-        ok &= linux_platform_destroy(self->linux);
 
     ok &= wegl_platform_teardown(&self->wegl);
     free(self);
@@ -71,33 +68,12 @@ xegl_platform_create(void)
     if (!ok)
         goto error;
 
-    self->linux = linux_platform_create();
-    if (!self->linux)
-        goto error;
-
     self->wegl.wcore.vtbl = &xegl_platform_vtbl;
     return &self->wegl.wcore;
 
 error:
     xegl_platform_destroy(&self->wegl.wcore);
     return NULL;
-}
-
-static bool
-xegl_dl_can_open(struct wcore_platform *wc_self,
-                 int32_t waffle_dl)
-{
-    struct xegl_platform *self = xegl_platform(wegl_platform(wc_self));
-    return linux_platform_dl_can_open(self->linux, waffle_dl);
-}
-
-static void*
-xegl_dl_sym(struct wcore_platform *wc_self,
-            int32_t waffle_dl,
-            const char *name)
-{
-    struct xegl_platform *self = xegl_platform(wegl_platform(wc_self));
-    return linux_platform_dl_sym(self->linux, waffle_dl, name);
 }
 
 static union waffle_native_config*
@@ -139,8 +115,8 @@ static const struct wcore_platform_vtbl xegl_platform_vtbl = {
 
     .make_current = wegl_make_current,
     .get_proc_address = wegl_get_proc_address,
-    .dl_can_open = xegl_dl_can_open,
-    .dl_sym = xegl_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = xegl_display_connect,

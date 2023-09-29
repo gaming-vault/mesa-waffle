@@ -25,14 +25,14 @@
 
 #define WL_EGL_PLATFORM 1
 
-#include <stdlib.h>
 #include <dlfcn.h>
+#include <stdlib.h>
 
 #include "waffle_wayland.h"
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
+#include "posix_platform.h"
 
 #include "wegl_config.h"
 #include "wegl_context.h"
@@ -57,9 +57,6 @@ wayland_platform_destroy(struct wcore_platform *wc_self)
 
     if (!self)
         return true;
-
-    if (self->linux)
-        ok &= linux_platform_destroy(self->linux);
 
     if (self->dl_wl_egl) {
         error = dlclose(self->dl_wl_egl);
@@ -118,33 +115,12 @@ wayland_platform_create(void)
 
 #undef RETRIEVE_WL_EGL_SYMBOL
 
-    self->linux = linux_platform_create();
-    if (!self->linux)
-        goto error;
-
     self->wegl.wcore.vtbl = &wayland_platform_vtbl;
     return &self->wegl.wcore;
 
 error:
     wayland_platform_destroy(&self->wegl.wcore);
     return NULL;
-}
-
-static bool
-wayland_dl_can_open(struct wcore_platform *wc_self,
-                             int32_t waffle_dl)
-{
-    struct wayland_platform *self = wayland_platform(wegl_platform(wc_self));
-    return linux_platform_dl_can_open(self->linux, waffle_dl);
-}
-
-static void*
-wayland_dl_sym(struct wcore_platform *wc_self,
-                        int32_t waffle_dl,
-                        const char *name)
-{
-    struct wayland_platform *self = wayland_platform(wegl_platform(wc_self));
-    return linux_platform_dl_sym(self->linux, waffle_dl, name);
 }
 
 static union waffle_native_config*
@@ -186,8 +162,8 @@ static const struct wcore_platform_vtbl wayland_platform_vtbl = {
 
     .make_current = wegl_make_current,
     .get_proc_address = wegl_get_proc_address,
-    .dl_can_open = wayland_dl_can_open,
-    .dl_sym = wayland_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = wayland_display_connect,

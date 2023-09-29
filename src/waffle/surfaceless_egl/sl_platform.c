@@ -28,7 +28,7 @@
 
 #include "wcore_error.h"
 
-#include "linux_platform.h"
+#include "posix_platform.h"
 
 #include "wegl_config.h"
 #include "wegl_context.h"
@@ -51,9 +51,6 @@ sl_platform_destroy(struct wcore_platform *wc_self)
     if (!self)
         return true;
 
-    if (self->linux)
-        ok &= linux_platform_destroy(self->linux);
-
     ok &= wegl_platform_teardown(&self->wegl);
     free(self);
     return ok;
@@ -62,21 +59,15 @@ sl_platform_destroy(struct wcore_platform *wc_self)
 struct wcore_platform*
 sl_platform_create(void)
 {
-    bool ok = true;
-
     struct sl_platform *self = wcore_calloc(sizeof(*self));
     if (self == NULL)
         return NULL;
 
-    ok = wegl_platform_init(&self->wegl, EGL_PLATFORM_SURFACELESS_MESA);
+    bool ok = wegl_platform_init(&self->wegl, EGL_PLATFORM_SURFACELESS_MESA);
     if (!ok)
         goto fail;
 
     self->wegl.egl_surface_type_mask = EGL_PBUFFER_BIT;
-
-    self->linux = linux_platform_create();
-    if (!self->linux)
-        goto fail;
 
     self->wegl.wcore.vtbl = &sl_platform_vtbl;
     return &self->wegl.wcore;
@@ -84,21 +75,6 @@ sl_platform_create(void)
 fail:
     sl_platform_destroy(&self->wegl.wcore);
     return NULL;
-}
-
-static bool
-sl_dl_can_open(struct wcore_platform *wc_self, int32_t waffle_dl)
-{
-    struct sl_platform *self = sl_platform(wegl_platform(wc_self));
-    return linux_platform_dl_can_open(self->linux, waffle_dl);
-}
-
-static void*
-sl_dl_sym(struct wcore_platform *wc_self,
-          int32_t waffle_dl, const char *name)
-{
-    struct sl_platform *self = sl_platform(wegl_platform(wc_self));
-    return linux_platform_dl_sym(self->linux, waffle_dl, name);
 }
 
 static union waffle_native_context *
@@ -124,8 +100,8 @@ static const struct wcore_platform_vtbl sl_platform_vtbl = {
     .make_current = wegl_make_current,
     .get_proc_address = wegl_get_proc_address,
 
-    .dl_can_open = sl_dl_can_open,
-    .dl_sym = sl_dl_sym,
+    .dl_can_open = posix_platform_can_dlopen,
+    .dl_sym = posix_platform_dlsym,
 
     .display = {
         .connect = sl_display_connect,
