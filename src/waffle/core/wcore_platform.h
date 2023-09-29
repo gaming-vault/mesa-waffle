@@ -198,7 +198,7 @@ wcore_dl_from_waffle_dl(struct wcore_platform *self, int32_t waffle_dl)
     }
 }
 
-static inline bool
+static inline void
 wcore_platform_init(struct wcore_platform *self)
 {
     (void) self;
@@ -208,14 +208,11 @@ wcore_platform_init(struct wcore_platform *self)
     fprintf(stderr, "Using the deprecated cmake build. Please switch to the "
                     "meson build or open a bug report.");
 #endif
-
-    return true;
 }
 
-static inline bool
+static inline void
 wcore_platform_teardown(struct wcore_platform *self)
 {
     (void) self;
     assert(self);
-    return true;
 }
