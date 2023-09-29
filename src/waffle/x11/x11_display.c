@@ -33,8 +33,6 @@
 bool
 x11_display_init(struct x11_display *self, const char *name)
 {
-    assert(self);
-
     self->xlib = wrapped_XOpenDisplay(name);
     if (!self->xlib) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "XOpenDisplay failed");
@@ -56,14 +54,10 @@ x11_display_init(struct x11_display *self, const char *name)
 bool
 x11_display_teardown(struct x11_display *self)
 {
-    int error = 0;
-
-    assert(self);
-
     if (!self->xlib)
-       return !error;
+        return 1;
 
-    error = wrapped_XCloseDisplay(self->xlib);
+    int error = wrapped_XCloseDisplay(self->xlib);
     if (error)
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "XCloseDisplay failed");
 

@@ -76,9 +76,6 @@ x11_window_init(struct x11_window *self,
     xcb_colormap_t colormap = 0;
     xcb_window_t window = 0;
 
-    assert(self);
-    assert(dpy);
-
     bool ok = true;
     xcb_connection_t *conn = dpy->xcb;
 
@@ -178,8 +175,6 @@ x11_window_teardown(struct x11_window *self)
     xcb_void_cookie_t cookie;
     xcb_generic_error_t *error;
 
-    assert(self);
-
     if (!self->xcb)
         return true;
 
@@ -200,8 +195,6 @@ x11_window_show(struct x11_window *self)
 {
     xcb_void_cookie_t cookie;
     xcb_generic_error_t *error;
-
-    assert(self);
 
     cookie = xcb_map_window_checked(self->display->xcb, self->xcb);
     error = xcb_request_check(self->display->xcb, cookie);
