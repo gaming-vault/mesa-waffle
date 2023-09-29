@@ -32,12 +32,8 @@ bool
 sl_display_destroy(struct wcore_display *wc_self)
 {
     struct sl_display *self = sl_display(wegl_display(wc_self));
-    bool ok = true;
+    bool ok = wegl_display_teardown(&self->wegl);
 
-    if (!self)
-        return ok;
-
-    ok &= wegl_display_teardown(&self->wegl);
     free(self);
     return ok;
 }

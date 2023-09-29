@@ -41,12 +41,8 @@ bool
 sl_window_destroy(struct wcore_window *wc_self)
 {
     struct sl_window *self = sl_window(wegl_surface(wc_self));
-    bool ok = true;
+    bool ok = wegl_surface_teardown(&self->wegl);
 
-    if (!self)
-        return true;
-
-    ok &= wegl_surface_teardown(&self->wegl);
     free(self);
     return ok;
 }

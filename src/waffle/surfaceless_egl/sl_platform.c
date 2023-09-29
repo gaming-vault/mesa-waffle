@@ -46,12 +46,8 @@ static bool
 sl_platform_destroy(struct wcore_platform *wc_self)
 {
     struct sl_platform *self = sl_platform(wegl_platform(wc_self));
-    bool ok = true;
+    bool ok = wegl_platform_teardown(&self->wegl);
 
-    if (!self)
-        return true;
-
-    ok &= wegl_platform_teardown(&self->wegl);
     free(self);
     return ok;
 }
