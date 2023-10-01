@@ -21,12 +21,24 @@ if [[ "${CI-}" ]]; then
     fi
     git fetch "$remote"
     remote_prefix="$remote/"
+
+    # There are two types of MRs apparently
+    if [[ ${CI_MERGE_REQUEST_TARGET_BRANCH_SHA-} ]]; then
+        echo "Using CI_MERGE_REQUEST_SOURCE_BRANCH_SHA"
+        branch=$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA
+    elif [[ ${CI_MERGE_REQUEST_DIFF_BASE_SHA-} ]]; then
+        echo "Using CI_MERGE_REQUEST_DIFF_BASE_SHA"
+        branch=$CI_MERGE_REQUEST_DIFF_BASE_SHA
+    else
+        echo "Looking like a MR, but CI variables are not set."
+        echo "Using the default branch \"$CI_DEFAULT_BRANCH\"."
+        branch=$CI_DEFAULT_BRANCH
+    fi
 else
     remote_prefix=""
+    branch="master"
 fi
 
-branch="${CI_MERGE_REQUEST_DIFF_BASE_SHA-}"
-[[ $branch ]] || branch="master"
 # End of the shameless copy
 
 # Older versions of clang-format like 6 and 7 print an annoying message.
