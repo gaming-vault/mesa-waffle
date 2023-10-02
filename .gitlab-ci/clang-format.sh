@@ -20,30 +20,28 @@ if [[ "${CI-}" ]]; then
         git remote add "$remote" "$url"
     fi
     git fetch "$remote"
-    remote_prefix="$remote/"
 
     # There are two types of MRs apparently
     if [[ ${CI_MERGE_REQUEST_TARGET_BRANCH_SHA-} ]]; then
         echo "Using CI_MERGE_REQUEST_SOURCE_BRANCH_SHA"
-        branch=$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA
+        commit=$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA
     elif [[ ${CI_MERGE_REQUEST_DIFF_BASE_SHA-} ]]; then
         echo "Using CI_MERGE_REQUEST_DIFF_BASE_SHA"
-        branch=$CI_MERGE_REQUEST_DIFF_BASE_SHA
+        commit=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     else
         echo "Looking like a MR, but CI variables are not set."
         echo "Using the default branch \"$CI_DEFAULT_BRANCH\"."
-        branch=$CI_DEFAULT_BRANCH
+        commit="$remote/$CI_DEFAULT_BRANCH"
     fi
 else
-    remote_prefix=""
-    branch="master"
+    commit="master"
 fi
 
 # End of the shameless copy
 
 # Older versions of clang-format like 6 and 7 print an annoying message.
 # "no modified files to format". Newer ones like 12 (earlier?), do not.
-formatting_changes=$(git-clang-format --commit "$remote_prefix$branch" -q --diff | grep -v "no modified files to format" || true)
+formatting_changes=$(git-clang-format --commit "$commit" -q --diff | grep -v "no modified files to format" || true)
 [[ "$formatting_changes" ]] || exit 0
 
 echo "ERROR: Formatting issues detected"
