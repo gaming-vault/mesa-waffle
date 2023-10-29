@@ -5,7 +5,8 @@ set -euo pipefail
 
 # The following approach was shamelessly copied from ci-fairy
 # https://gitlab.freedesktop.org/freedesktop/ci-templates/-/blob/master/tools/ci_fairy.py
-if [[ "${CI-}" ]]; then
+# CHANGES: Swap CI for CI_MERGE_REQUEST_ID, add CI_COMMIT_BRANCH.
+if [[ ${CI_MERGE_REQUEST_ID-} ]]; then
     upstream="${FDO_UPSTREAM_REPO-}"
     if [[ ! "$upstream" ]]; then
         echo "$FDO_UPSTREAM_REPO not set, using local branches to compare"
@@ -33,6 +34,9 @@ if [[ "${CI-}" ]]; then
         echo "Using the default branch \"$CI_DEFAULT_BRANCH\"."
         commit="$remote/$CI_DEFAULT_BRANCH"
     fi
+elif [[ ${CI_COMMIT_BRANCH-} ]]; then
+    echo "Using CI_COMMIT_BEFORE_SHA"
+    commit=$CI_COMMIT_BEFORE_SHA
 else
     commit="master"
 fi
