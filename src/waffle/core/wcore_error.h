@@ -29,7 +29,9 @@
 
 #include "waffle.h"
 
-#if defined(__GNUC__)
+#if defined(__clang__)
+#define WCORE_PRINTFLIKE(f, a) __attribute__((format(printf, f, a)))
+#elif defined(__GNUC__)
 #define WCORE_PRINTFLIKE(f, a) __attribute__((format(gnu_printf, f, a)))
 #else
 #define WCORE_PRINTFLIKE(f, a)

@@ -132,7 +132,9 @@ static const struct option get_opts[] = {
 #define NORETURN
 #endif
 
-#if defined(__GNUC__)
+#if defined(__clang__)
+#define PRINTFLIKE(f, a) __attribute__((format(printf, f, a)))
+#elif defined(__GNUC__)
 #define PRINTFLIKE(f, a) __attribute__((format(gnu_printf, f, a)))
 #else
 #define PRINTFLIKE(f, a)
