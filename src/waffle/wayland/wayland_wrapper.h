@@ -28,6 +28,7 @@
 #include <stdbool.h>
 
 #include "wayland-util.h"
+#include "wayland-version.h"
 
 bool
 wayland_wrapper_init(void);
@@ -65,7 +66,11 @@ struct wl_display;
 #define wl_proxy_marshal (*wfl_wl_proxy_marshal)
 #define wl_proxy_marshal_constructor (*wfl_wl_proxy_marshal_constructor)
 #define wl_proxy_marshal_constructor_versioned (*wfl_wl_proxy_marshal_constructor_versioned)
+#if WAYLAND_VERSION_MAJOR == 1 &&                                              \
+    (WAYLAND_VERSION_MINOR > 19 ||                                             \
+     (WAYLAND_VERSION_MINOR == 19 && WAYLAND_VERSION_MICRO >= 91))
 #define wl_proxy_marshal_flags (*wfl_wl_proxy_marshal_flags)
 #define wl_proxy_marshal_array_flags (*wfl_wl_proxy_marshal_array_flags)
+#endif
 
 #include <wayland-client-protocol.h>
