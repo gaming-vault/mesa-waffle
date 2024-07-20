@@ -27,6 +27,9 @@ WAFFLE_WAYLAND_SYM(struct wl_proxy *, wl_proxy_marshal_constructor_versioned,
                    (struct wl_proxy *proxy, uint32_t opcode,
                     const struct wl_interface *interface, uint32_t version, ...))
 
+#if WAYLAND_VERSION_MAJOR == 1 &&                                              \
+    (WAYLAND_VERSION_MINOR > 19 ||                                             \
+     (WAYLAND_VERSION_MINOR == 19 && WAYLAND_VERSION_MICRO >= 91))
 WAFFLE_WAYLAND_SYM(struct wl_proxy *,
                    wl_proxy_marshal_flags,
                    (struct wl_proxy * p,
@@ -44,3 +47,4 @@ WAFFLE_WAYLAND_SYM(struct wl_proxy *,
                     uint32_t version,
                     uint32_t flags,
                     union wl_argument *args))
+#endif
