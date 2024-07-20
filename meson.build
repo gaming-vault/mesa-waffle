@@ -165,30 +165,30 @@ install_data('shell-completion/zsh/_wflinfo', install_dir : zshcompletiondir)
 backends = ''
 # Set pre-processor flags
 if build_wgl
-    backends += ' wgl'
+    backends += 'wgl '
     add_project_arguments('-DWAFFLE_HAS_WGL', language : ['c'])
 elif build_cgl
-    backends += ' cgl'
+    backends += 'cgl '
     add_project_arguments('-DWAFFLE_HAS_CGL -DGL_SILENCE_DEPRECATION', language : ['c', 'objc'])
 else
   if build_x11_egl
-    backends += ' x11_egl'
+    backends += 'x11_egl '
     add_project_arguments('-DWAFFLE_HAS_X11_EGL', language : ['c'])
   endif
   if build_glx
-    backends += ' glx'
+    backends += 'glx '
     add_project_arguments('-DWAFFLE_HAS_GLX', language : ['c'])
   endif
   if build_wayland
-    backends += ' wayland'
+    backends += 'wayland '
     add_project_arguments('-DWAFFLE_HAS_WAYLAND', language : ['c'])
   endif
   if build_gbm
-    backends += ' gbm'
+    backends += 'gbm '
     add_project_arguments('-DWAFFLE_HAS_GBM', language : ['c'])
   endif
   if build_surfaceless
-    backends += ' surfaceless'
+    backends += 'surfaceless '
     add_project_arguments('-DWAFFLE_HAS_SURFACELESS_EGL', language : ['c'])
   endif
 endif
