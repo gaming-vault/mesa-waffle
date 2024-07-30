@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 set(common_sources
-    common/author-chad.versace.xml
+    common/author-lina.versace.xml
     common/copyright.xml
     common/issues.xml
     common/error-codes.xml

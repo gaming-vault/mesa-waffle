@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 files_man_common = files(
-  'common/author-chad.versace.xml',
+  'common/author-lina.versace.xml',
   'common/author-emil.velikov.xml',
   'common/author-jordan.l.justen.xml',
   'common/copyright.xml',
