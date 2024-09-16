@@ -2,35 +2,32 @@
 # shfmt --language-dialect bash --indent 4 --func-next-line
 _wflinfo()
 {
-
     local cur prev
-    if _get_comp_words_by_ref cur prev &>/dev/null; then
-        case $prev in
-        -p | --platform)
-            COMPREPLY=($(compgen -W 'android cgl gbm glx surfaceless_egl sl wayland wgl x11_egl' -- "$cur"))
-            return
-            ;;
-        -a | --api)
-            COMPREPLY=($(compgen -W 'gl gles1 gles2 gles3' -- "$cur"))
-            return
-            ;;
-        -V | --version)
-            local versions=(1.{0..5} 2.{0..1} 3.{0..3} 4.{0..6})
-            COMPREPLY=($(compgen -W "${versions[*]}" -- "$cur"))
-            return
-            ;;
-        --profile)
-            COMPREPLY=($(compgen -W 'core compat none' -- "$cur"))
-            return
-            ;;
-        -f | --format)
-            COMPREPLY=($(compgen -W 'original json' -- "$cur"))
-            return
-            ;;
-        esac
-    else
-        cur="${COMP_WORDS[COMP_CWORD]}"
-    fi
+    _get_comp_words_by_ref cur prev
+
+    case $prev in
+    -p | --platform)
+        COMPREPLY=($(compgen -W 'android cgl gbm glx surfaceless_egl sl wayland wgl x11_egl' -- "$cur"))
+        return
+        ;;
+    -a | --api)
+        COMPREPLY=($(compgen -W 'gl gles1 gles2 gles3' -- "$cur"))
+        return
+        ;;
+    -V | --version)
+        local versions=(1.{0..5} 2.{0..1} 3.{0..3} 4.{0..6})
+        COMPREPLY=($(compgen -W "${versions[*]}" -- "$cur"))
+        return
+        ;;
+    --profile)
+        COMPREPLY=($(compgen -W 'core compat none' -- "$cur"))
+        return
+        ;;
+    -f | --format)
+        COMPREPLY=($(compgen -W 'original json' -- "$cur"))
+        return
+        ;;
+    esac
 
     local shortopts=(
         p
