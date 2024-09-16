@@ -2,6 +2,21 @@
 # shfmt --language-dialect bash --indent 4 --func-next-line
 _wflinfo()
 {
+    # long/short opt pairs
+    local -A opts=(
+        ['platform']='p'
+        ['api']='a'
+        ['version']='V'
+        ['profile']=''
+        ['verbose']='v'
+        ['forward-compatible']=''
+        ['debug-context']=''
+        ['robust-context']=''
+        ['reset-notification']=''
+        ['format']='f'
+        ['help']='h'
+    )
+
     local cur prev
     _get_comp_words_by_ref cur prev
 
@@ -29,36 +44,13 @@ _wflinfo()
         ;;
     esac
 
-    local shortopts=(
-        p
-        a
-        V
-        v
-        f
-        h
-    )
-
-    local longopts=(
-        platform
-        api
-        version
-        profile
-        verbose
-        forward-compatible
-        debug-context
-        robust-context
-        reset-notification
-        format
-        help
-    )
-
     if [[ "$cur" == "--"* ]]; then
-        COMPREPLY=($(compgen -P '--' -W '${longopts[*]}' -- "${cur:2}"))
+        COMPREPLY=($(compgen -P '--' -W '${!opts[*]}' -- "${cur:2}"))
     elif [[ "$cur" == "-"* && ${#cur} -gt 1 ]]; then
-        COMPREPLY=($(compgen -P '-' -W '${shortopts[*]}' -- "${cur:1}"))
+        COMPREPLY=($(compgen -P '-' -W '${opts[*]}' -- "${cur:1}"))
     else
-        COMPREPLY=($(compgen -P '-' -W '${shortopts[*]}' -- "${cur:1}")
-        $(compgen -P '--' -W '${longopts[*]}' -- "${cur:2}"))
+        COMPREPLY=($(compgen -P '-' -W '${opts[*]}' -- "${cur:1}")
+        $(compgen -P '--' -W '${!opts[*]}' -- "${cur:2}"))
     fi
 } &&
     complete -F _wflinfo wflinfo
