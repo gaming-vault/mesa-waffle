@@ -48,3 +48,14 @@ PenaltyBreakBeforeFirstCallParameter: 1
 PenaltyExcessCharacter: 100
 SpaceAfterCStyleCast: false
 SpaceBeforeCpp11BracedList: false
+
+# Taken from:
+#  git grep -h '^#define .*__attribute__' \
+#  | cut -d' ' -f2 \
+#  | sed -e 's/(.*//' -e 's/^/  - /' \
+#  | LC_ALL=C sort -u
+AttributeMacros:
+  - CMOCKA_DEPRECATED
+  - NORETURN
+  - PRINTFLIKE
+  - WCORE_PRINTFLIKE
