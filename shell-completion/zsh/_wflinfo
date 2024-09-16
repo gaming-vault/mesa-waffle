@@ -13,5 +13,6 @@ _arguments \
     {-v,--verbose}'[Print more information]' \
     '--forward-compatible[Create a forward-compatible context]' \
     '--debug-context[Create a debug context]' \
+    '--robust-context[Create a robust context]' \
     {-f,--format}'[Output format, default original]:format:(original json)' \
     {-h,--help}'[Print wflinfo usage information]'
