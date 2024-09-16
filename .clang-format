@@ -1,3 +1,14 @@
+#  SPDX-License-Identifier: BSD-2-Clause
+#
+# clang-format configuration file. Intended for clang-format >= 12.
+#
+# For more information, see:
+#
+#   Documentation/dev-tools/clang-format.rst
+#   https://clang.llvm.org/docs/ClangFormat.html
+#   https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+#
+---
 BasedOnStyle: LLVM
 AlwaysBreakAfterReturnType: TopLevel
 BinPackParameters: false
