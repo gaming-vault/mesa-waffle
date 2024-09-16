@@ -1,5 +1,7 @@
 #compdef wflinfo
 
+# SPDX-License-Identifier: BSD-2-Clause
+
 # first two are required, the rest optional...
 _arguments \
     {-p,--platform}'[Platform type]:platform:((

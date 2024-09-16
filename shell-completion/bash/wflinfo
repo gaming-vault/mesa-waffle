@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
 # Formatted using:
 # shfmt --language-dialect bash --indent 4 --func-next-line
 _wflinfo()
