@@ -17,32 +17,28 @@ _wflinfo()
         ['help']='h'
     )
 
+    local versions=(1.{0..5} 2.{0..1} 3.{0..3} 4.{0..6})
+
+    # long opt/arg pairs
+    local -A args=(
+        ['platform']='android cgl gbm glx surfaceless_egl sl wayland wgl x11_egl'
+        ['api']='gl gles1 gles2 gles3'
+        ['version']="${versions[*]}"
+        ['profile']='core compat none'
+        ['format']='original json'
+    )
+
     local cur prev
     _get_comp_words_by_ref cur prev
 
-    case $prev in
-    -p | --platform)
-        COMPREPLY=($(compgen -W 'android cgl gbm glx surfaceless_egl sl wayland wgl x11_egl' -- "$cur"))
-        return
-        ;;
-    -a | --api)
-        COMPREPLY=($(compgen -W 'gl gles1 gles2 gles3' -- "$cur"))
-        return
-        ;;
-    -V | --version)
-        local versions=(1.{0..5} 2.{0..1} 3.{0..3} 4.{0..6})
-        COMPREPLY=($(compgen -W "${versions[*]}" -- "$cur"))
-        return
-        ;;
-    --profile)
-        COMPREPLY=($(compgen -W 'core compat none' -- "$cur"))
-        return
-        ;;
-    -f | --format)
-        COMPREPLY=($(compgen -W 'original json' -- "$cur"))
-        return
-        ;;
-    esac
+    for opt in ${!opts[*]}; do
+        if [[ $prev == -${opts[$opt]} ]] || [[ $prev == --$opt ]]; then
+            local arg="${args[$opt]}"
+            [[ $arg ]] || continue
+            COMPREPLY=($(compgen -W "$arg" -- "$cur"))
+            return
+        fi
+    done
 
     if [[ $cur == --* ]]; then
         COMPREPLY=($(compgen -P '--' -W "${!opts[*]}" -- "${cur:2}"))
