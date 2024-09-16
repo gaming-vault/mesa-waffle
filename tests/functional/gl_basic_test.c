@@ -12,6 +12,10 @@
 ///     4. Verify the window contents with glReadPixels.
 ///     5. Tear down all waffle state.
 
+/// TODO:
+/// - find a way to unify with examples/gl_basic
+/// - window resize tests, with ^^ for free?
+
 #include <ctype.h>
 #include <getopt.h>
 #include <setjmp.h> // for cmocka.h
