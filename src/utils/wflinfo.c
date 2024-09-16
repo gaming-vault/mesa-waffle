@@ -86,6 +86,7 @@ enum {
     OPT_VERBOSE = 'v',
     OPT_DEBUG_CONTEXT,
     OPT_ROBUST_CONTEXT,
+    OPT_RESET_CONTEXT,
     OPT_FORWARD_COMPATIBLE,
     OPT_FORMAT = 'f',
     OPT_HELP = 'h',
@@ -100,6 +101,7 @@ static const struct option get_opts[] = {
     { .name = "verbose",            .has_arg = no_argument,       .val = OPT_VERBOSE },
     { .name = "debug-context",      .has_arg = no_argument,       .val = OPT_DEBUG_CONTEXT },
     { .name = "robust-context",     .has_arg = no_argument,       .val = OPT_ROBUST_CONTEXT },
+    { .name = "reset-notification", .has_arg = no_argument,       .val = OPT_RESET_CONTEXT },
     { .name = "forward-compatible", .has_arg = no_argument,       .val = OPT_FORWARD_COMPATIBLE },
     { .name = "format",             .has_arg = required_argument, .val = OPT_FORMAT },
     { .name = "help",               .has_arg = no_argument,       .val = OPT_HELP },
@@ -265,6 +267,7 @@ struct options {
     bool context_forward_compatible;
     bool context_debug;
     bool context_robust;
+    bool context_reset;
 
     /// @brief One of `WAFFLE_DL_*`.
     int dl;
@@ -420,6 +423,9 @@ parse_args(int argc, char *argv[], struct options *opts)
                 break;
             case OPT_ROBUST_CONTEXT:
                 opts->context_robust = true;
+                break;
+            case OPT_RESET_CONTEXT:
+                opts->context_reset = true;
                 break;
             case OPT_HELP:
                 write_usage_and_exit(stdout, EXIT_SUCCESS);
@@ -830,6 +836,7 @@ struct wflinfo_config_attrs {
     /// @brief Create a debug context.
     bool debug;
     bool robust;
+    bool reset;
 };
 
 static bool
@@ -872,6 +879,11 @@ wflinfo_try_create_context(struct waffle_display *dpy,
 
     if (attrs.robust) {
         config_attrib_list[i++] = WAFFLE_CONTEXT_ROBUST_ACCESS;
+        config_attrib_list[i++] = true;
+    }
+
+    if (attrs.reset) {
+        config_attrib_list[i++] = WAFFLE_CONTEXT_LOSE_CONTEXT_ON_RESET;
         config_attrib_list[i++] = true;
     }
 
@@ -1250,6 +1262,7 @@ main(int argc, char **argv)
         .forward_compat = opts.context_forward_compatible,
         .debug = opts.context_debug,
         .robust = opts.context_robust,
+        .reset = opts.context_reset,
     };
 
     wflinfo_create_context(dpy, config_attrs, &ctx, &config);

@@ -47,6 +47,7 @@ _wflinfo() {
     forward-compatible
     debug-context
     robust-context
+    reset-notification
     format
     help
   )
