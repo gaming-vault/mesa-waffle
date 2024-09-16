@@ -45,12 +45,12 @@ _wflinfo()
     esac
 
     if [[ "$cur" == "--"* ]]; then
-        COMPREPLY=($(compgen -P '--' -W '${!opts[*]}' -- "${cur:2}"))
+        COMPREPLY=($(compgen -P '--' -W "${!opts[*]}" -- "${cur:2}"))
     elif [[ "$cur" == "-"* && ${#cur} -gt 1 ]]; then
-        COMPREPLY=($(compgen -P '-' -W '${opts[*]}' -- "${cur:1}"))
+        COMPREPLY=($(compgen -P '-' -W "${opts[*]}" -- "${cur:1}"))
     else
-        COMPREPLY=($(compgen -P '-' -W '${opts[*]}' -- "${cur:1}")
-        $(compgen -P '--' -W '${!opts[*]}' -- "${cur:2}"))
+        COMPREPLY=($(compgen -P '-' -W "${opts[*]}" -- "${cur:1}")
+        $(compgen -P '--' -W "${!opts[*]}" -- "${cur:2}"))
     fi
 } &&
     complete -F _wflinfo wflinfo
