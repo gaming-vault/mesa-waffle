@@ -44,9 +44,9 @@ _wflinfo()
         ;;
     esac
 
-    if [[ "$cur" == "--"* ]]; then
+    if [[ $cur == --* ]]; then
         COMPREPLY=($(compgen -P '--' -W "${!opts[*]}" -- "${cur:2}"))
-    elif [[ "$cur" == "-"* && ${#cur} -gt 1 ]]; then
+    elif [[ $cur == -* && ${#cur} -gt 1 ]]; then
         COMPREPLY=($(compgen -P '-' -W "${opts[*]}" -- "${cur:1}"))
     else
         COMPREPLY=($(compgen -P '-' -W "${opts[*]}" -- "${cur:1}")
