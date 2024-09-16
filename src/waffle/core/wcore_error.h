@@ -42,20 +42,16 @@ wcore_error(enum waffle_error error);
 ///
 /// @param error is an `enum waffle_error`.
 /// @param format may be null.
-// clang-format off
 void WCORE_PRINTFLIKE(2, 3)
 wcore_errorf(enum waffle_error error, const char *format, ...);
-// clang-format on
 
 /// @brief Emit error for errno.
 ///
 /// Set error code to WAFFLE_ERROR_UNKNOWN and place the output of
 /// strerror() in the error message. If \a format is not null,
 /// then prepend the strerror() message with "${format}: ".
-// clang-format off
 void WCORE_PRINTFLIKE(1, 2)
 wcore_error_errno(const char *format, ...);
-// clang-format on
 
 /// @brief Emit WAFFLE_ERROR_BAD_ATTRIBUTE with a default error message.
 void
@@ -81,10 +77,8 @@ wcore_error_get_code(void);
 const struct waffle_error_info*
 wcore_error_get_info(void);
 
-// clang-format off
 void WCORE_PRINTFLIKE(3, 4)
 _wcore_error_internal(const char *file, int line, const char *format, ...);
-// clang-format on
 
 void _wcore_error_enable(void);
 void _wcore_error_disable(void);

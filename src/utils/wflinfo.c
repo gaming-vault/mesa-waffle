@@ -159,10 +159,8 @@ write_usage_and_exit(FILE *f, int exit_code)
     exit(exit_code);
 }
 
-// clang-format off
 static void NORETURN PRINTFLIKE(1, 2)
 usage_error_printf(const char *fmt, ...)
-// clang-format on
 {
     fprintf(stderr, "Wflinfo usage error: ");
 

@@ -118,10 +118,8 @@ static const struct option get_opts[] = {
 #define PRINTFLIKE(f, a)
 #endif
 
-// clang-format off
 static void NORETURN PRINTFLIKE(1, 2)
 error_printf(const char *fmt, ...)
-// clang-format on
 {
     va_list ap;
 
@@ -136,10 +134,8 @@ error_printf(const char *fmt, ...)
     exit(EXIT_FAILURE);
 }
 
-// clang-format off
 static void NORETURN PRINTFLIKE(1, 2)
 usage_error_printf(const char *fmt, ...)
-// clang-format on
 {
     fflush(stdout);
     fprintf(stderr, "gl_basic: usage error");

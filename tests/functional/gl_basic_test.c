@@ -876,10 +876,8 @@ static const struct option get_opts[] = {
     { .name = "help", .has_arg = no_argument, .val = OPT_HELP },
 };
 
-// clang-format off
 static void NORETURN PRINTFLIKE(1, 2)
 usage_error_printf(const char *fmt, ...)
-// clang-format on
 {
     fprintf(stderr, "gl_basic_test usage error: ");
 
