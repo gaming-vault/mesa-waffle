@@ -560,20 +560,8 @@ removeXcodeArgs(int *argc, char **argv)
 
 #endif // __APPLE__
 
-#ifdef __native_client__
-#include "ppapi_simple/ps_main.h"
-//
-// We need to rename main() for native client
-// because ppapi_simple already defines main().
-//
-int basic_test_main(int argc, char **argv);
-PPAPI_SIMPLE_REGISTER_MAIN(basic_test_main)
-int
-basic_test_main(int argc, char **argv)
-#else
 int
 main(int argc, char **argv)
-#endif
 {
     bool ok;
     int i;
