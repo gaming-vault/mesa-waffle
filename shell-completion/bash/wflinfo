@@ -4,7 +4,7 @@ _wflinfo()
 {
 
     local cur prev
-    if _get_comp_words_by_ref -n= cur prev &>/dev/null; then
+    if _get_comp_words_by_ref cur prev &>/dev/null; then
         case $prev in
         -p | --platform)
             COMPREPLY=($(compgen -W 'android cgl gbm glx surfaceless_egl sl wayland wgl x11_egl' -- "$cur"))
