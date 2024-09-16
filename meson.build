@@ -119,10 +119,11 @@ else
   endforeach
 endif
 
+prefixdir = get_option('prefix')
+
 dep_bash = dependency('bash-completion', required : false)
 bashcompletiondir = ''
 if dep_bash.found()
-  prefixdir = get_option('prefix')
   bash_prefix = dep_bash.get_variable(pkgconfig: 'prefix')
   if prefixdir != bash_prefix
     warning('User provided prefix \'@0@\' differs from bash-completion one \'@1@\'. '
@@ -135,6 +136,23 @@ else
 endif
 if bashcompletiondir != ''
   install_data('shell-completion/bash/wflinfo', install_dir : bashcompletiondir)
+endif
+
+dep_fish = dependency('fish', required : false)
+fishcompletiondir = ''
+if dep_fish.found()
+  fish_prefix = dep_fish.get_variable(pkgconfig: 'prefix')
+  if prefixdir != fish_prefix
+    warning('User provided prefix \'@0@\' differs from fish one \'@1@\'. '
+            .format(prefixdir, fish_prefix) + 'Disabling completion.')
+  else
+    fishcompletiondir = dep_fish.get_variable(pkgconfig: 'completionsdir')
+  endif
+else
+  fishcompletiondir = join_paths(get_option('datadir'), 'fish/vendor_functions.d')
+endif
+if fishcompletiondir != ''
+  install_data('shell-completion/fish/wflinfo.fish', install_dir : fishcompletiondir)
 endif
 
 zshcompletiondir = join_paths(get_option('datadir'), 'zsh/site-functions')
