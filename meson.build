@@ -261,7 +261,7 @@ elif cc.get_argument_syntax() == 'msvc'
   ]
 endif
 
-install_data('README.md', 'LICENSE.txt', 'HACKING.txt', install_dir : docdir)
+install_data('README.md', 'LICENSE.txt', 'CONTRIBUTING.md', install_dir : docdir)
 install_subdir('doc/release-notes', install_dir : docdir)
 
 

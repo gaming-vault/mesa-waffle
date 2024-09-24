@@ -155,7 +155,7 @@ install(
     FILES
         "README.md"
         "LICENSE.txt"
-        "HACKING.txt"
+        "CONTRIBUTING.md"
     DESTINATION "${CMAKE_INSTALL_DOCDIR}"
     COMPONENT coredocs
     )
