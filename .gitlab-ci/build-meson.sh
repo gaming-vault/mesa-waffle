@@ -34,11 +34,14 @@ meson setup _build \
   -D build-manpages=true \
   -D build-htmldocs=true \
   -D build-examples=true \
+  -D b_sanitize=address,undefined \
   -D werror=true \
   "${platform_option[@]}"
 
 meson compile -C _build -j4
 
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=1:abort_on_error=1:print_summary=1
+export ASAN_OPTIONS
 "${test_wrapper[@]}" meson test -C _build
 
 meson install -C _build
