@@ -25,7 +25,7 @@ rm -rf _build
 
 set -x
 
-meson _build \
+meson setup _build \
   --wrap-mode nofallback \
   --prefix "$PWD"/install \
   --buildtype debug \
@@ -37,8 +37,8 @@ meson _build \
   -D werror=true \
   "${platform_option[@]}"
 
-ninja -C _build -j4
+meson compile -C _build -j4
 
-"${test_wrapper[@]}" ninja -C _build test
+"${test_wrapper[@]}" meson test -C _build
 
-ninja -C _build install
+meson install -C _build
