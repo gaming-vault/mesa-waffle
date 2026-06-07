@@ -90,7 +90,9 @@ typedef struct once_flag_t {
 #include <pthread.h>
 
 /*---------------------------- macros ----------------------------*/
+#ifndef __once_flag_defined
 #define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
+#endif
 #ifdef INIT_ONCE_STATIC_INIT
 #define TSS_DTOR_ITERATIONS PTHREAD_DESTRUCTOR_ITERATIONS
 #else
@@ -105,6 +107,7 @@ typedef pthread_mutex_t mtx_t;
 #ifndef __once_flag_defined
 typedef pthread_once_t  once_flag;
 #endif
+
 #else
 #error Not supported on this platform.
 #endif
@@ -139,7 +142,9 @@ enum {
 
 
 /*-------------------------- functions --------------------------*/
+#ifndef __once_flag_defined
 void call_once(once_flag *flag, void (*func)(void));
+#endif
 
 int cnd_broadcast(cnd_t *cond);
 void cnd_destroy(cnd_t *cond);
