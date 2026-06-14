@@ -28,7 +28,7 @@
 project(
   'waffle',
   ['c'],
-  version : '1.8.1',
+  version : '1.8.2',
   license : 'BSD2',
   meson_version : '>= 0.53',
   # ubproject cmocka throws a Wclobbered ... make this a level=2 once it's fixed
