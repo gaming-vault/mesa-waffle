@@ -2,8 +2,8 @@
 
 Thanks for taking the time to contribute to waffle!
 
-If you want to submit changes, you can send GitLab [merge requests]. In addition
-you can open issues and feature requests on our [GitLab tracker].
+To submit changes, please open a GitLab [merge request]. In addition, issues and
+feature requests can be filled on our [GitLab tracker].
 
 In this file you can find:
   * [License and SPDX](#license-and-spdx)
@@ -43,8 +43,8 @@ a range of trailers.
 
 ### Signed-off-by
 
-By using a `Signed-off-by:` trailer you agree that you comply with the
-[Developer Certificate of Origin v1.1], as found in the Linux kernel v3.15.
+By using a `Signed-off-by:` trailer the author agrees that they comply with the
+[Developer Certificate of Origin v1.1], as seen below:
 
     Developer's Certificate of Origin 1.1
 
@@ -81,14 +81,14 @@ tracker] or elsewhere, use the `Closes:` trailer followed by the full URL.
 
 ### Discussions, references
 
-If your commit covers a topic raised in an issue, but does not resolve the issue
-itself; or otherwise refers to a more complicated topic, you can use
-`Reference:`.
+If the commit covers a topic raised in an issue, but does not resolve the issue
+itself; or otherwise refers to a more complicated topic, use of `Reference:` is
+recommended.
 
 ### Bugfixes, regressions
 
-Nobody is perfect and regressions happen from time to time. Whenever a commit
-addresses a regression caused by another commit, use `Fixes:` as below:
+Nothing is perfect - bugs and regressions happen from time to time. Whenever a
+commit addresses an issue caused by another commit, use `Fixes:` as below:
 
     Fixes: 2c33597 ("wayland: fix build against version 1.20")
 
@@ -97,15 +97,16 @@ addresses a regression caused by another commit, use `Fixes:` as below:
 The project uses style practically identical to the kernel style. You can see
 the in-tree [coding-style file](doc/coding-style.txt) for quick references.
 
-We also have a [.clang-format file](.clang-format) to ease and enforce the
-style. Make sure you run `git-clang-format` against your changes, before
-submitting MRs.
+To ease and enforce the style a [.clang-format file](.clang-format) file is
+provided and ran in CI against all submissions.
+
+Make sure to run `git-clang-format` before submitting PRs/patches.
 
 ## API manual pages
 
 Our manual pages are written in xml and we're in the process of converting them
 to [scdoc] which uses a simple [markdown-like syntax]. Please make sure to
-update them as you add new options to the waffle tools.
+update them as options get added, removed or changed.
 
 ## Shell completion
 
