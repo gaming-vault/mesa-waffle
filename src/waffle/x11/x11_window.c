@@ -59,7 +59,7 @@ x11_window_init(struct x11_window *self,
 
     const xcb_setup_t *setup = xcb_get_setup(conn);
     if (!setup){
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "xcb_get_setup() failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_get_setup");
         goto error;
     }
 
@@ -72,7 +72,7 @@ x11_window_init(struct x11_window *self,
     colormap = xcb_generate_id(conn);
     window = xcb_generate_id(conn);
     if (colormap <= 0 || window <= 0) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "xcb_generate_id() failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_generate_id");
         goto error;
     }
 
@@ -118,15 +118,15 @@ x11_window_init(struct x11_window *self,
     error = xcb_request_check(conn, colormap_cookie);
     if (error) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "xcb_create_colormap() failed on visual_id=0x%x with "
-                     "error=0x%x\n", visual_id, error->error_code);
+                     "%s() failed on visual_id=0x%x with error=0x%x\n",
+                     "xcb_create_colormap_checked", visual_id,
+                     error->error_code);
         goto error;
     }
     error = xcb_request_check(conn, create_cookie);
     if (error) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "xcb_create_window_checked() failed: error=0x%x",
-                     error->error_code);
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
+                     "xcb_create_window_checked", error->error_code);
         goto error;
     }
 
@@ -160,9 +160,8 @@ x11_window_teardown(struct x11_window *self)
     error = xcb_request_check(self->display->xcb, cookie);
 
     if (error) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "xcb_destroy_window_checked() failed: error=0x%x",
-                     error->error_code);
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
+                     "xcb_destroy_window_checked", error->error_code);
     }
 
     return !error;
@@ -178,9 +177,8 @@ x11_window_show(struct x11_window *self)
     error = xcb_request_check(self->display->xcb, cookie);
 
     if (error) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "xcb_map_window_checked() failed: error=0x%x",
-                     error->error_code);
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
+                     "xcb_map_window_checked", error->error_code);
     }
 
     return !error;
@@ -200,8 +198,8 @@ x11_window_resize(struct x11_window *self, int32_t width, int32_t height)
     error = xcb_request_check(self->display->xcb, cookie);
     if (error) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "xcb_configure_window() failed to resize width, "
-                     "height: error=0x%x\n", error->error_code);
+                     "%s() failed to resize width, height: error=0x%x\n",
+                     "xcb_configure_window", error->error_code);
         return false;
     }
 

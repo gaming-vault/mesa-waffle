@@ -13,13 +13,13 @@ x11_display_init(struct x11_display *self, const char *name)
 {
     self->xlib = wrapped_XOpenDisplay(name);
     if (!self->xlib) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "XOpenDisplay failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "XOpenDisplay");
         return false;
     }
 
     self->xcb = wrapped_XGetXCBConnection(self->xlib);
     if (!self->xcb) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "XGetXCBConnection failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "XGetXCBConnection");
         wrapped_XCloseDisplay(self->xlib);
         return false;
     }
@@ -37,7 +37,7 @@ x11_display_teardown(struct x11_display *self)
 
     int error = wrapped_XCloseDisplay(self->xlib);
     if (error)
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "XCloseDisplay failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "XCloseDisplay");
 
     return !error;
 }
