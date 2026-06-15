@@ -19,7 +19,7 @@ win_dlclose(struct wcore_dl *self)
 {
     if (!FreeLibrary(self->handle)) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "FreeLibrary(libname=\"%s\") failed: %ld", self->name,
+                     "FreeLibrary(\"%s\") failed: %ld", self->name,
                      GetLastError());
     }
 }
@@ -64,7 +64,7 @@ win_dlsym(const struct wcore_dl *self, const char *symbol)
     void *sym = GetProcAddress(self->handle, symbol);
     if (!sym) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "GetProcAddress(libname=\"%s\", \"%s\") failed: %ld",
+                     "GetProcAddress(\"%s\", \"%s\") failed: %ld",
                      self->name, symbol, GetLastError());
         return NULL;
     }
