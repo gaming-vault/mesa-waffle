@@ -18,6 +18,68 @@ static const char *libEGL_filename = "libEGL.so";
 static const char *libEGL_filename = "libEGL.so.1";
 #endif
 
+static bool
+supports_egl_khr_display(const struct wegl_platform *plat,
+                         const char *client_extensions)
+{
+    const char *ext;
+
+    switch (plat->egl_platform) {
+    case EGL_PLATFORM_ANDROID_KHR:
+        ext = "EGL_KHR_platform_android";
+        break;
+    case EGL_PLATFORM_GBM_KHR:
+        ext = "EGL_KHR_platform_gbm";
+        break;
+    case EGL_PLATFORM_WAYLAND_KHR:
+        ext = "EGL_KHR_platform_wayland";
+        break;
+    case EGL_PLATFORM_X11_KHR:
+        ext = "EGL_KHR_platform_x11";
+        break;
+    case EGL_PLATFORM_SURFACELESS_MESA:
+        ext = "EGL_MESA_platform_surfaceless";
+        break;
+    default:
+        assert(!"bad egl_platform enum");
+        return false;
+    }
+
+    return (plat->egl.GetPlatformDisplay &&
+            waffle_is_extension_in_string(client_extensions, ext));
+}
+
+static bool
+supports_egl_ext_display(const struct wegl_platform *plat,
+                         const char *client_extensions)
+{
+    const char *ext;
+
+    switch (plat->egl_platform) {
+    case EGL_PLATFORM_ANDROID_KHR:
+        // There exist no Android extension for eglGetPlatformDisplayEXT.
+        return false;
+    case EGL_PLATFORM_GBM_KHR:
+        ext = "EGL_MESA_platform_gbm";
+        break;
+    case EGL_PLATFORM_WAYLAND_KHR:
+        ext = "EGL_EXT_platform_wayland";
+        break;
+    case EGL_PLATFORM_X11_KHR:
+        ext = "EGL_EXT_platform_x11";
+        break;
+    case EGL_PLATFORM_SURFACELESS_MESA:
+        ext = "EGL_MESA_platform_surfaceless";
+        break;
+    default:
+        assert(!"bad egl_platform enum");
+        return false;
+    }
+
+    return (plat->egl.GetPlatformDisplayEXT &&
+            waffle_is_extension_in_string(client_extensions, ext));
+}
+
 static void
 setup_env(const struct wegl_platform *self)
 {
@@ -49,11 +111,9 @@ wegl_platform_teardown(struct wegl_platform *self)
 {
     bool ok = true;
 
-    if (!wegl_platform_can_use_eglGetPlatformDisplay(self) &&
-        !wegl_platform_can_use_eglGetPlatformDisplayEXT(self) &&
-        self->egl_platform != EGL_PLATFORM_ANDROID_KHR) {
+    if (self->egl_display_type == egl_display &&
+        self->egl_platform != EGL_PLATFORM_ANDROID_KHR)
         unsetenv("EGL_PLATFORM");
-    }
 
     if (self->egl.handle) {
         if (dlclose(self->egl.handle)) {
@@ -161,11 +221,15 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
 #undef RETRIEVE_EGL_SYMBOL
 #undef RETRIEVE_EGL_SYMBOL_OPTIONAL
 
-    self->client_extensions =
+    const char *client_extensions =
         self->egl.QueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
 
-    if (!wegl_platform_can_use_eglGetPlatformDisplay(self) &&
-        !wegl_platform_can_use_eglGetPlatformDisplayEXT(self)) {
+    if (supports_egl_khr_display(self, client_extensions))
+        self->egl_display_type = egl_khr_display;
+    else if (supports_egl_ext_display(self, client_extensions))
+        self->egl_display_type = egl_ext_display;
+    else {
+        self->egl_display_type = egl_display;
         setup_env(self);
     }
 
@@ -173,68 +237,4 @@ error:
     // On failure the caller of wegl_platform_init will trigger it's own
     // destruction which will execute wegl_platform_teardown.
     return ok;
-}
-
-bool
-wegl_platform_can_use_eglGetPlatformDisplay(const struct wegl_platform *plat)
-{
-    const char *ext;
-
-    if (!plat->egl.GetPlatformDisplay)
-        return false;
-
-    switch (plat->egl_platform) {
-        case EGL_PLATFORM_ANDROID_KHR:
-            ext = "EGL_KHR_platform_android";
-            break;
-        case EGL_PLATFORM_GBM_KHR:
-            ext = "EGL_KHR_platform_gbm";
-            break;
-        case EGL_PLATFORM_WAYLAND_KHR:
-            ext = "EGL_KHR_platform_wayland";
-            break;
-        case EGL_PLATFORM_X11_KHR:
-            ext = "EGL_KHR_platform_x11";
-            break;
-        case EGL_PLATFORM_SURFACELESS_MESA:
-            ext = "EGL_MESA_platform_surfaceless";
-            break;
-        default:
-            assert(!"bad egl_platform enum");
-            return false;
-    }
-
-    return waffle_is_extension_in_string(plat->client_extensions, ext);
-}
-
-bool
-wegl_platform_can_use_eglGetPlatformDisplayEXT(const struct wegl_platform *plat)
-{
-    const char *ext;
-
-    if (!plat->egl.GetPlatformDisplayEXT)
-        return false;
-
-    switch (plat->egl_platform) {
-        case EGL_PLATFORM_ANDROID_KHR:
-            // There exist no Android extension for eglGetPlatformDisplayEXT.
-            return false;
-        case EGL_PLATFORM_GBM_KHR:
-            ext = "EGL_MESA_platform_gbm";
-            break;
-        case EGL_PLATFORM_WAYLAND_KHR:
-            ext = "EGL_EXT_platform_wayland";
-            break;
-        case EGL_PLATFORM_X11_KHR:
-            ext = "EGL_EXT_platform_x11";
-            break;
-        case EGL_PLATFORM_SURFACELESS_MESA:
-            ext = "EGL_MESA_platform_surfaceless";
-            break;
-        default:
-            assert(!"bad egl_platform enum");
-            return false;
-    }
-
-    return waffle_is_extension_in_string(plat->client_extensions, ext);
 }

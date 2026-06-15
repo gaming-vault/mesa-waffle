@@ -16,6 +16,12 @@ struct wegl_platform {
     // An EGL_PLATFORM_* enum, such as EGL_PLATFORM_GBM_KHR.
     EGLenum egl_platform;
 
+    enum {
+        egl_khr_display,
+        egl_ext_display,
+        egl_display,
+    } egl_display_type;
+
     /// @brief Value of EGLConfig attribute EGL_SURFACE_TYPE
     ///
     /// When calling eglChooseConfig, Waffle sets the EGL_SURFACE_TYPE attribute
@@ -26,9 +32,6 @@ struct wegl_platform {
     /// This field exists because not all EGL platforms support EGL_WINDOW_BIT;
     /// namely, Mesa's "surfaceless" platform.
     EGLint egl_surface_type_mask;
-
-    // See https://www.khronos.org/registry/egl/extensions/EXT/EGL_EXT_client_extensions.txt
-    const char *client_extensions;
 
     struct {
         void *handle;
@@ -82,18 +85,3 @@ wegl_platform_teardown(struct wegl_platform *self);
 
 bool
 wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform);
-
-
-// Can eglGetPlatformDisplay can be used for this platform?
-//
-// True if libEGL exposes the eglGetPlatformDisplay function; and if EGL
-// supports the needed platform extension.
-bool
-wegl_platform_can_use_eglGetPlatformDisplay(const struct wegl_platform *plat);
-
-// Can eglGetPlatformDisplayEXT can be used for this platform?
-//
-// True if libEGL exposes the eglGetPlatformDisplayEXT function; and if EGL
-// supports the needed platform extension.
-bool
-wegl_platform_can_use_eglGetPlatformDisplayEXT(const struct wegl_platform *plat);

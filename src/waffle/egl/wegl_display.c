@@ -85,21 +85,22 @@ wegl_display_init(struct wegl_display *dpy,
 
     wcore_display_init(&dpy->wcore, wc_plat);
 
-    if (wegl_platform_can_use_eglGetPlatformDisplay(plat)) {
+    switch (plat->egl_display_type) {
+    case egl_khr_display:
         dpy->egl = plat->egl.GetPlatformDisplay(plat->egl_platform,
                                                 native_display, NULL);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetPlatformDisplay");
             goto fail;
         }
-    } else if (wegl_platform_can_use_eglGetPlatformDisplayEXT(plat)) {
+    case egl_ext_display:
         dpy->egl = plat->egl.GetPlatformDisplayEXT(plat->egl_platform,
                                                    native_display, NULL);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetPlatformDisplayEXT");
             goto fail;
         }
-    } else {
+    default:
         dpy->egl = plat->egl.GetDisplay((EGLNativeDisplayType)native_display);
         if (!dpy->egl) {
             wegl_emit_error(plat, "eglGetDisplay");
