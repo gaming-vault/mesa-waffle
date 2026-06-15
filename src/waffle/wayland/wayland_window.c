@@ -178,8 +178,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
 
     self->wl_surface = wl_compositor_create_surface(dpy->wl_compositor);
     if (!self->wl_surface) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "wl_compositor_create_surface failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "wl_compositor_create_surface");
         goto error;
     }
 
@@ -187,8 +187,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
         self->xdg_surface = xdg_wm_base_get_xdg_surface(dpy->xdg_shell,
                                                         self->wl_surface);
         if (!self->xdg_surface) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "xdg_wm_base_get_xdg_surface failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "xdg_wm_base_get_xdg_surface");
             goto error;
         }
 
@@ -196,8 +196,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
 
         self->xdg_toplevel = xdg_surface_get_toplevel(self->xdg_surface);
         if (!self->xdg_toplevel) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "xdg_surface_get_toplevel failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "xdg_surface_get_toplevel");
             goto error;
         }
 
@@ -209,8 +209,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
                                                             self->wl_surface);
 
         if (!self->wl_shell_surface) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "wl_shell_get_shell_surface failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "wl_shell_get_shell_surface");
             goto error;
         }
 
@@ -227,7 +227,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
     self->wl_window =
         plat->wl_egl.window_create(self->wl_surface, width, height);
     if (!self->wl_window) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wl_egl_window_create failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "wl_egl_window_create");
         goto error;
     }
 

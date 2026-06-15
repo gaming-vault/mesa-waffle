@@ -92,13 +92,14 @@ wayland_display_connect(struct wcore_platform *wc_plat,
 
     self->wl_display = wl_display_connect(name);
     if (!self->wl_display) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wl_display_connect failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "wl_display_connect");
         goto error;
     }
 
     self->wl_registry = wl_display_get_registry(self->wl_display);
     if (!self->wl_registry) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wl_display_get_registry failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "wl_display_get_registry");
         goto error;
     }
 
@@ -106,7 +107,8 @@ wayland_display_connect(struct wcore_platform *wc_plat,
                                      &registry_listener,
                                      self);
     if (error < 0) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wl_registry_add_listener failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "wl_registry_add_listener");
         goto error;
     }
 
@@ -119,13 +121,13 @@ wayland_display_connect(struct wcore_platform *wc_plat,
         goto error;
 
     if (!self->wl_compositor) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to bind to the wayland "
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to bind to the wayland %s",
                      "compositor");
         goto error;
     }
 
     if (!self->xdg_shell && !self->wl_shell) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to bind to the wayland "
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to bind to the wayland %s",
                      "shell");
         goto error;
     }
