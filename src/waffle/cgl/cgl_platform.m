@@ -65,7 +65,7 @@ cgl_platform_set_system_version(struct cgl_platform *self)
 struct wcore_platform*
 cgl_platform_create(void)
 {
-    static const char *dso_names[3] = {
+    static const char *const dso_names[3] = {
         "/System/Library/Frameworks/OpenGL.framework/Versions/Current/OpenGL",
     };
     struct cgl_platform *self;

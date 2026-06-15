@@ -14,7 +14,7 @@
 #include "posix_platform.h"
 
 void
-posix_platform_init(struct wcore_platform *self, const char *names[3])
+posix_platform_init(struct wcore_platform *self, const char *const names[3])
 {
     self->gl.name = names[0];
     self->gles1.name = names[1];

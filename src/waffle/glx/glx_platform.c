@@ -42,7 +42,7 @@ glx_platform_destroy(struct wcore_platform *wc_self)
 struct wcore_platform*
 glx_platform_create(void)
 {
-    static const char *dso_names[] = {
+    static const char *const dso_names[] = {
         "libGL.so.1",
         "libGLESv1_CM.so.1",
         "libGLESv2.so.2",

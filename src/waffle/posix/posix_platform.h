@@ -10,7 +10,7 @@
 struct wcore_platform;
 
 void
-posix_platform_init(struct wcore_platform *self, const char *names[3]);
+posix_platform_init(struct wcore_platform *self, const char *const names[3]);
 
 void
 posix_platform_teardown(struct wcore_platform *self);

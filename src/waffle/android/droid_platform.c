@@ -30,7 +30,7 @@ droid_platform_destroy(struct wcore_platform *wc_self)
 struct wcore_platform*
 droid_platform_create(void)
 {
-    static const char *dso_names[] = {
+    static const char *const dso_names[] = {
         NULL,
         "libGLESv1_CM.so",
         "libGLESv2.so",
