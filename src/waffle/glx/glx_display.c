@@ -28,8 +28,8 @@ glx_display_set_extensions(struct glx_display *self)
                                                      self->x11.xlib,
                                                      self->x11.screen);
     if (!s) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "glXQueryExtensionsString failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "glXQueryExtensionsString");
         return false;
     }
 

@@ -169,8 +169,8 @@ glx_context_create_native(struct glx_config *config,
                                                  true /*direct?*/,
                                                  attrib_list);
         if (!ctx) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "glXCreateContextAttribsARB failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "glXCreateContextAttribsARB");
             return NULL;
         }
     }
@@ -182,7 +182,8 @@ glx_context_create_native(struct glx_config *config,
                                           real_share_ctx,
                                           true /*direct?*/);
         if (!ctx) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "glXCreateContext failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "glXCreateContext");
             return NULL;
         }
     }

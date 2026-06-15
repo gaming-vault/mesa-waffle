@@ -117,7 +117,7 @@ glx_platform_make_current(struct wcore_platform *wc_self,
 
     ok = wrapped_glXMakeCurrent(self, dpy, win, ctx);
     if (!ok) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "glXMakeCurrent failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "glXMakeCurrent");
     }
 
     return ok;

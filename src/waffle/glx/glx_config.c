@@ -172,7 +172,8 @@ glx_config_choose(struct wcore_platform *wc_plat,
         !wrapped_glXGetFBConfigAttrib(plat, dpy->x11.xlib, self->glx_fbconfig,
                                       GLX_FBCONFIG_ID, &self->glx_fbconfig_id);
     if (!ok) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "glxGetFBConfigAttrib failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "glxGetFBConfigAttrib");
         goto error;
     }
 
@@ -181,8 +182,8 @@ glx_config_choose(struct wcore_platform *wc_plat,
                                           self->glx_fbconfig);
     if (!vi) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "glXGetVisualInfoFromFBConfig failed with "
-                     "GLXFBConfigID=0x%x\n", self->glx_fbconfig_id);
+                     "%s() failed with GLXFBConfigID=0x%x\n",
+                     "glXGetVisualInfoFromFBConfig", self->glx_fbconfig_id);
         goto error;
     }
     self->xcb_visual_id = vi->visualid;
