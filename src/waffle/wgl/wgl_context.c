@@ -148,15 +148,16 @@ wgl_context_create_native(struct wgl_config *config,
                                                 real_share_ctx,
                                                 attrib_list);
         if (!hglrc) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "wglCreateContextAttribsARB failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "wglCreateContextAttribsARB");
             return NULL;
         }
     }
     else {
         hglrc = wglCreateContext(config->window->hDC);
         if (!hglrc) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wglCreateContext failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "wglCreateContext");
             return NULL;
         }
     }

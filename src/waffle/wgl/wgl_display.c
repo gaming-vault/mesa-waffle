@@ -114,16 +114,16 @@ wgl_display_set_extensions(struct wgl_display *dpy)
 
     wglGetExtensionsStringARB_func = (void *)wglGetProcAddress("wglGetExtensionsStringARB");
     if (!wglGetExtensionsStringARB_func) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "wglGetProcAddress(\"wglGetExtensionsStringARB\") failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "wglGetProcAddress(\"%s\") failed",
+                     "wglGetExtensionsStringARB");
         return false;
     }
 
     extensions = wglGetExtensionsStringARB_func(dpy->hDC);
 
     if (!extensions) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "wglGetExtensionsStringARB failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                     "wglGetExtensionsStringARB");
         return false;
     }
 
@@ -158,7 +158,8 @@ wgl_display_set_func_ptrs(struct wgl_display *dpy)
         dpy->wglCreateContextAttribsARB = (void *)wglGetProcAddress("wglCreateContextAttribsARB");
         if (!dpy->wglCreateContextAttribsARB) {
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "wglGetProcAddress(\"wglCreateContextAttribsARB\") failed");
+                         "wglGetProcAddress(\"%s\") failed",
+                         "wglCreateContextAttribsARB");
             return false;
         }
     }
@@ -167,7 +168,8 @@ wgl_display_set_func_ptrs(struct wgl_display *dpy)
         dpy->wglChoosePixelFormatARB = (void *)wglGetProcAddress("wglChoosePixelFormatARB");
         if (!dpy->wglChoosePixelFormatARB) {
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "wglGetProcAddress(\"wglChoosePixelFormatARB\") failed");
+                         "wglGetProcAddress(\"%s\") failed",
+                         "wglChoosePixelFormatARB");
             return false;
         }
     }

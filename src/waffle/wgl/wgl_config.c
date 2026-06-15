@@ -184,8 +184,8 @@ wgl_config_choose_native(struct wgl_config *config,
         wglMakeCurrent(NULL, NULL);
 
         if (!ok || !num_formats) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "wglChoosePixelFormatARB failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "wglChoosePixelFormatARB");
             return false;
         }
 
@@ -194,7 +194,8 @@ wgl_config_choose_native(struct wgl_config *config,
         config->pixel_format = ChoosePixelFormat(dpy->hDC, &config->pfd);
         if (!config->pixel_format) {
             wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "ChoosePixelFormat failed to find a matching format");
+                         "%s() failed to find a matching format",
+                         "ChoosePixelFormat");
             return false;
         }
     }
