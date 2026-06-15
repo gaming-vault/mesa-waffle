@@ -218,25 +218,23 @@ pkg.generate(
   description : 'A library for selecting an OpenGL API and windows system at runtime.',
 )
 
-if host_machine.system() == 'windows'
-  cmake = import('cmake')
-  cmake.write_basic_package_version_file(
-    name : 'Waffle',
-    version : meson.project_version(),
-    compatibility : 'SameMajorVersion',
-  )
+cmake = import('cmake')
+cmake.write_basic_package_version_file(
+  name : 'Waffle',
+  version : meson.project_version(),
+  compatibility : 'SameMajorVersion',
+)
 
-  cmake_conf = configuration_data()
-  cmake_conf.set('waffle_libname', waffle_name)
-  cmake_conf.set('PACKAGE_CMAKE_INSTALL_INCLUDEDIR', join_paths('${PACKAGE_PREFIX_DIR}', get_option('includedir')))
-  cmake_conf.set('PACKAGE_CMAKE_INSTALL_LIBDIR', join_paths('${PACKAGE_PREFIX_DIR}', get_option('libdir')))
+cmake_conf = configuration_data()
+cmake_conf.set('waffle_libname', waffle_name)
+cmake_conf.set('PACKAGE_CMAKE_INSTALL_INCLUDEDIR', join_paths('${PACKAGE_PREFIX_DIR}', get_option('includedir')))
+cmake_conf.set('PACKAGE_CMAKE_INSTALL_LIBDIR', join_paths('${PACKAGE_PREFIX_DIR}', get_option('libdir')))
 
-  cmake.configure_package_config_file(
-    name : 'Waffle',
-    input : '../../cmake/Modules/WaffleConfig.cmake.in',
-    configuration : cmake_conf,
-  )
-endif
+cmake.configure_package_config_file(
+  name : 'Waffle',
+  input : '../../cmake/Modules/WaffleConfig.cmake.in',
+  configuration : cmake_conf,
+)
 
 if get_option('build-tests')
   if get_option('default_library') == 'shared'
