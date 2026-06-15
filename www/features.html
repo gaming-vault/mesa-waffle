@@ -21,7 +21,7 @@
     <ul>
       <li>Linux Platforms
         <ul>
-          <li>gbm</em></li>
+          <li>gbm</li>
           <li>GLX</li>
           <li>surfaceless</li>
           <li>X11/EGL</li>
@@ -69,8 +69,9 @@
     For selected platforms (currently only Linux), Waffle allows clients to
     access the backing native objects of each Waffle object. For example, if
     you create a waffle_window on the X/EGL platform, then you can retrieve
-    the Xlib <tt>Display</tt>, Xlib <tt>Window</tt>, <tt>EGLDisplay</tt>, and
-    <tt>EGLSurface</tt>. Here is a small example for X/EGL:
+    the Xlib <code>Display</code>, Xlib <code>Window</code>,
+    <code>EGLDisplay</code>, and <code>EGLSurface</code>. Here is a small
+    example for X/EGL:
     </p>
 
     <pre>
