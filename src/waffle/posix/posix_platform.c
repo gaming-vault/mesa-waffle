@@ -28,7 +28,7 @@ posix_dlclose(const struct wcore_dl *self)
         return;
 
     if (dlclose(self->handle)) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "dlclose(libname=\"%s\") failed: %s",
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "dlclose(\"%s\") failed: %s",
                      self->name, dlerror());
     }
 }
@@ -85,7 +85,7 @@ posix_dlsym(const struct wcore_dl *self, const char *symbol)
     const char *error = dlerror();
     if (error) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "dlsym(libname=\"%s\", \"%s\") failed: %s", self->name,
+                     "dlsym(\"%s\", \"%s\") failed: %s", self->name,
                      symbol, error);
         return NULL;
     }
