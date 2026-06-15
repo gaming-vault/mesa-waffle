@@ -105,7 +105,7 @@ wgbm_display_connect(struct wcore_platform *wc_plat,
 
     self->gbm_device = plat->gbm.create_device(fd);
     if (!self->gbm_device) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "gbm_create_device failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "gbm_create_device");
         goto error;
     }
 

@@ -59,8 +59,8 @@ wgbm_window_init(struct wgbm_window *self,
 
         if (!plat->wegl.egl.QueryDmaBufModifiersEXT(
                 dpy->wegl.egl, format, 0, NULL, NULL, &num_modifiers)) {
-            wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                         "eglQueryDmaBufModifiersEXT failed");
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                         "eglQueryDmaBufModifiersEXT");
             return false;
         }
 
@@ -70,8 +70,8 @@ wgbm_window_init(struct wgbm_window *self,
             if (!plat->wegl.egl.QueryDmaBufModifiersEXT(
                     dpy->wegl.egl, format, num_modifiers, modifiers, NULL,
                     &num_modifiers)) {
-                wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                             "eglQueryDmaBufModifiersEXT failed");
+                wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed",
+                             "eglQueryDmaBufModifiersEXT");
                 free(modifiers);
                 return false;
             }
@@ -86,8 +86,7 @@ wgbm_window_init(struct wgbm_window *self,
     }
 
     if (!self->gbm_surface) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN,
-                     "gbm_surface_create failed");
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "gbm_surface_create");
         return false;
     }
 
