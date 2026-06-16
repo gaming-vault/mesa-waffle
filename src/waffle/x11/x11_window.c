@@ -131,6 +131,7 @@ x11_window_init(struct x11_window *self,
     }
 
     self->display = dpy;
+    self->colormap = colormap;
     self->xcb = window;
     goto end;
 
@@ -163,6 +164,7 @@ x11_window_teardown(struct x11_window *self)
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
                      "xcb_destroy_window_checked", error->error_code);
     }
+    xcb_free_colormap(self->display->xcb, self->colormap);
 
     return !error;
 }

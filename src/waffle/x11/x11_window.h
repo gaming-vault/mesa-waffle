@@ -11,6 +11,7 @@ struct x11_display;
 
 struct x11_window {
     struct x11_display *display;
+    xcb_colormap_t colormap;
     xcb_window_t xcb;
 };
 
