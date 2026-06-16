@@ -51,37 +51,31 @@ x11_window_init(struct x11_window *self,
                 int32_t width,
                 int32_t height)
 {
-    xcb_colormap_t colormap = 0;
-    xcb_window_t window = 0;
-
-    bool ok = true;
     xcb_connection_t *conn = dpy->xcb;
+    const xcb_setup_t *setup;
 
-    const xcb_setup_t *setup = xcb_get_setup(conn);
+    self->display = dpy;
+    setup = xcb_get_setup(conn);
     if (!setup){
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_get_setup");
-        goto error;
+        return false;
     }
 
     const xcb_screen_t *screen = get_xcb_screen(setup, dpy->screen);
     if (!screen) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to get xcb screen");
-        goto error;
+        return false;
     }
 
-    colormap = xcb_generate_id(conn);
-    window = xcb_generate_id(conn);
-    if (colormap <= 0 || window <= 0) {
+    self->colormap = xcb_generate_id(conn);
+    self->xcb = xcb_generate_id(conn);
+    if (self->colormap <= 0 || self->xcb <= 0) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_generate_id");
         goto error;
     }
 
     xcb_void_cookie_t colormap_cookie = xcb_create_colormap_checked(
-                                            conn,
-                                            XCB_COLORMAP_ALLOC_NONE,
-                                            colormap,
-                                            screen->root,
-                                            visual_id);
+        conn, XCB_COLORMAP_ALLOC_NONE, self->colormap, screen->root, visual_id);
 
     const uint32_t event_mask = XCB_EVENT_MASK_BUTTON_PRESS
                                | XCB_EVENT_MASK_EXPOSURE
@@ -95,23 +89,18 @@ x11_window_init(struct x11_window *self,
     // XCB requires that attrib_list be sorted in the same order as
     // `enum xcb_cw_t`.
     const uint32_t attrib_list[] = {
-            /* border_pixel */ 0,
-            event_mask,
-            colormap,
+        /* border_pixel */ 0,
+        event_mask,
+        self->colormap,
     };
 
     xcb_void_cookie_t create_cookie = xcb_create_window_checked(
-            conn,
-            x11_winddow_get_depth(conn, screen, visual_id),
-            window,
-            screen->root, // parent
-            0, 0, // x, y
-            width, height,
-            0, // border width
-            XCB_WINDOW_CLASS_INPUT_OUTPUT,
-            visual_id,
-            attrib_mask,
-            attrib_list);
+        conn, x11_winddow_get_depth(conn, screen, visual_id), self->xcb,
+        screen->root, // parent
+        0, 0,         // x, y
+        width, height,
+        0, // border width
+        XCB_WINDOW_CLASS_INPUT_OUTPUT, visual_id, attrib_mask, attrib_list);
 
     // Check errors.
     xcb_generic_error_t *error;
@@ -130,43 +119,39 @@ x11_window_init(struct x11_window *self,
         goto error;
     }
 
-    self->display = dpy;
-    self->colormap = colormap;
-    self->xcb = window;
-    goto end;
+    return true;
 
 error:
-    ok = false;
-
-    if (colormap)
-        xcb_free_colormap(conn, colormap);
-
-    if (window)
-        xcb_destroy_window(conn, window);
-
-end:
-    return ok;
+    x11_window_teardown(self);
+    return false;
 }
 
 bool
 x11_window_teardown(struct x11_window *self)
 {
+    xcb_connection_t *xcb = self->display->xcb;
     xcb_void_cookie_t cookie;
     xcb_generic_error_t *error;
+    bool ok = true;
 
-    if (!self->xcb)
-        return true;
+    if (self->xcb) {
+        cookie = xcb_destroy_window_checked(xcb, self->xcb);
+        self->xcb = 0;
+        error = xcb_request_check(xcb, cookie);
 
-    cookie = xcb_destroy_window_checked(self->display->xcb, self->xcb);
-    error = xcb_request_check(self->display->xcb, cookie);
-
-    if (error) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
-                     "xcb_destroy_window_checked", error->error_code);
+        if (error) {
+            ok = false;
+            wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed: error=0x%x",
+                         "xcb_destroy_window_checked", error->error_code);
+        }
     }
-    xcb_free_colormap(self->display->xcb, self->colormap);
 
-    return !error;
+    if (self->colormap) {
+        xcb_free_colormap(xcb, self->colormap);
+        self->colormap = 0;
+    }
+
+    return ok;
 }
 
 bool
