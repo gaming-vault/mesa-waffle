@@ -200,8 +200,7 @@ x11_window_resize(struct x11_window *self, int32_t width, int32_t height)
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                      "%s() failed to resize width, height: error=0x%x\n",
                      "xcb_configure_window", error->error_code);
-        return false;
     }
 
-    return true;
+    return !error;
 }

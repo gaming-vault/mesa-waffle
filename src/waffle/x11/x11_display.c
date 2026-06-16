@@ -33,7 +33,7 @@ bool
 x11_display_teardown(struct x11_display *self)
 {
     if (!self->xlib)
-        return 1;
+        return true;
 
     int error = wrapped_XCloseDisplay(self->xlib);
     if (error)
