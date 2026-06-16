@@ -20,13 +20,15 @@ x11_display_init(struct x11_display *self, const char *name)
     self->xcb = wrapped_XGetXCBConnection(self->xlib);
     if (!self->xcb) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "XGetXCBConnection");
-        wrapped_XCloseDisplay(self->xlib);
-        return false;
+        goto error;
     }
 
     self->screen = DefaultScreen(self->xlib);
-
     return true;
+
+error:
+    x11_display_teardown(self);
+    return false;
 }
 
 bool
