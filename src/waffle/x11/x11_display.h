@@ -9,8 +9,9 @@
 
 struct x11_display {
     Display *xlib;
-    xcb_connection_t *xcb;
     int screen;
+    xcb_connection_t *xcb;
+    xcb_screen_t *xcb_screen;
 };
 
 bool

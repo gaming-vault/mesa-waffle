@@ -8,6 +8,19 @@
 #include "x11_display.h"
 #include "x11_wrappers.h"
 
+static xcb_screen_t *
+get_xcb_screen(const xcb_setup_t *setup, int screen)
+{
+    xcb_screen_iterator_t iter;
+
+    iter = xcb_setup_roots_iterator(setup);
+    for (; iter.rem; --screen, xcb_screen_next(&iter))
+        if (screen == 0)
+            return iter.data;
+
+    return NULL;
+}
+
 bool
 x11_display_init(struct x11_display *self, const char *name)
 {
@@ -24,6 +37,19 @@ x11_display_init(struct x11_display *self, const char *name)
     }
 
     self->screen = DefaultScreen(self->xlib);
+
+    const xcb_setup_t *setup = xcb_get_setup(self->xcb);
+    if (!setup) {
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_get_setup");
+        goto error;
+    }
+
+    self->xcb_screen = get_xcb_screen(setup, self->screen);
+    if (!self->xcb_screen) {
+        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to get xcb screen");
+        goto error;
+    }
+
     return true;
 
 error:

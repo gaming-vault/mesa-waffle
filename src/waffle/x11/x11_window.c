@@ -31,19 +31,6 @@ x11_winddow_get_depth(xcb_connection_t *conn,
     return 0;
 }
 
-static xcb_screen_t *
-get_xcb_screen(const xcb_setup_t *setup, int screen)
-{
-    xcb_screen_iterator_t iter;
-
-    iter = xcb_setup_roots_iterator(setup);
-    for (; iter.rem; --screen, xcb_screen_next(&iter))
-        if (screen == 0)
-            return iter.data;
-
-    return NULL;
-}
-
 bool
 x11_window_init(struct x11_window *self,
                 struct x11_display *dpy,
@@ -52,21 +39,8 @@ x11_window_init(struct x11_window *self,
                 int32_t height)
 {
     xcb_connection_t *conn = dpy->xcb;
-    const xcb_setup_t *setup;
 
     self->display = dpy;
-    setup = xcb_get_setup(conn);
-    if (!setup){
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "%s() failed", "xcb_get_setup");
-        return false;
-    }
-
-    const xcb_screen_t *screen = get_xcb_screen(setup, dpy->screen);
-    if (!screen) {
-        wcore_errorf(WAFFLE_ERROR_UNKNOWN, "failed to get xcb screen");
-        return false;
-    }
-
     self->colormap = xcb_generate_id(conn);
     self->xcb = xcb_generate_id(conn);
     if (self->colormap <= 0 || self->xcb <= 0) {
@@ -75,7 +49,8 @@ x11_window_init(struct x11_window *self,
     }
 
     xcb_void_cookie_t colormap_cookie = xcb_create_colormap_checked(
-        conn, XCB_COLORMAP_ALLOC_NONE, self->colormap, screen->root, visual_id);
+        conn, XCB_COLORMAP_ALLOC_NONE, self->colormap, dpy->xcb_screen->root,
+        visual_id);
 
     const uint32_t event_mask = XCB_EVENT_MASK_BUTTON_PRESS
                                | XCB_EVENT_MASK_EXPOSURE
@@ -95,9 +70,10 @@ x11_window_init(struct x11_window *self,
     };
 
     xcb_void_cookie_t create_cookie = xcb_create_window_checked(
-        conn, x11_winddow_get_depth(conn, screen, visual_id), self->xcb,
-        screen->root, // parent
-        0, 0,         // x, y
+        conn, x11_winddow_get_depth(conn, dpy->xcb_screen, visual_id),
+        self->xcb,
+        dpy->xcb_screen->root, // parent
+        0, 0,                  // x, y
         width, height,
         0, // border width
         XCB_WINDOW_CLASS_INPUT_OUTPUT, visual_id, attrib_mask, attrib_list);
