@@ -17,11 +17,15 @@ win_platform_init(struct wcore_platform *self)
 static void
 win_dlclose(struct wcore_dl *self)
 {
+    if (!self->handle)
+        return;
+
     if (!FreeLibrary(self->handle)) {
         wcore_errorf(WAFFLE_ERROR_UNKNOWN,
                      "FreeLibrary(\"%s\") failed: %ld", self->name,
                      GetLastError());
     }
+    self->handle = NULL;
 }
 
 void

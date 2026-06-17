@@ -22,7 +22,7 @@ posix_platform_init(struct wcore_platform *self, const char *const names[3])
 }
 
 static void
-posix_dlclose(const struct wcore_dl *self)
+posix_dlclose(struct wcore_dl *self)
 {
     if (!self->handle)
         return;
@@ -31,6 +31,7 @@ posix_dlclose(const struct wcore_dl *self)
         wcore_errorf(WAFFLE_ERROR_UNKNOWN, "dlclose(\"%s\") failed: %s",
                      self->name, dlerror());
     }
+    self->handle = NULL;
 }
 
 void
