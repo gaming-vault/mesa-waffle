@@ -9,9 +9,9 @@
 #include "x11_window.h"
 
 static uint8_t
-x11_winddow_get_depth(xcb_connection_t *conn,
-                      const xcb_screen_t *screen,
-                      xcb_visualid_t id)
+x11_window_get_depth(xcb_connection_t *conn,
+                     const xcb_screen_t *screen,
+                     xcb_visualid_t id)
 {
     for (xcb_depth_iterator_t depth =
             xcb_screen_allowed_depths_iterator(screen);
@@ -70,8 +70,7 @@ x11_window_init(struct x11_window *self,
     };
 
     xcb_void_cookie_t create_cookie = xcb_create_window_checked(
-        conn, x11_winddow_get_depth(conn, dpy->xcb_screen, visual_id),
-        self->xcb,
+        conn, x11_window_get_depth(conn, dpy->xcb_screen, visual_id), self->xcb,
         dpy->xcb_screen->root, // parent
         0, 0,                  // x, y
         width, height,
