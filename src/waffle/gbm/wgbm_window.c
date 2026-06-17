@@ -124,9 +124,11 @@ wgbm_window_create(struct wcore_platform *wc_plat,
     if (self == NULL)
         return NULL;
 
+    wcore_window_init(&self->wegl.wcore, wc_config);
+
     ok = wgbm_window_init(self, wc_plat, wc_config, width, height);
     if (!ok) {
-        free(self);
+        wgbm_window_destroy(&self->wegl.wcore);
         return NULL;
     }
 

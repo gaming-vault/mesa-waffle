@@ -50,6 +50,8 @@ sl_window_create(struct wcore_platform *wc_plat,
     if (self == NULL)
         return NULL;
 
+    wcore_window_init(&self->wegl.wcore, wc_config);
+
     ok = wegl_pbuffer_init(&self->wegl, wc_config, width, height);
     if (!ok)
         goto error;

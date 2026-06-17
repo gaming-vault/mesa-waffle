@@ -53,6 +53,8 @@ xegl_window_create(struct wcore_platform *wc_plat,
     if (self == NULL)
         return NULL;
 
+    wcore_window_init(&self->wegl.wcore, wc_config);
+
     ok = x11_window_init(&self->x11,
                          &dpy->x11,
                          (xcb_visualid_t) config->visual,
