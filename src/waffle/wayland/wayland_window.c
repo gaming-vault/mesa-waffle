@@ -28,7 +28,7 @@ wayland_window_destroy(struct wcore_window *wc_self)
 {
     struct wcore_platform *wc_plat = wc_self->display->platform;
     struct wayland_platform *plat = wayland_platform(wegl_platform(wc_plat));
-    struct wayland_window *self = wayland_window(wc_self);
+    struct wayland_window *self = wayland_window(wegl_surface(wc_self));
     bool ok = wegl_surface_teardown(&self->wegl);
 
     if (self->wl_window)
@@ -67,7 +67,7 @@ toplevel_handle_configure(void *data, struct xdg_toplevel *toplevel,
                           struct wl_array *states)
 {
     struct wcore_window *wc_self = data;
-    struct wayland_window *self = wayland_window(wc_self);
+    struct wayland_window *self = wayland_window(wegl_surface(wc_self));
     enum xdg_toplevel_state *state;
     bool fullscreen = false, maximized = false;
 
@@ -145,7 +145,8 @@ wayland_window_create(struct wcore_platform *wc_plat,
 {
     struct wayland_window *self;
     struct wayland_platform *plat = wayland_platform(wegl_platform(wc_plat));
-    struct wayland_display *dpy = wayland_display(wc_config->display);
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_config->display));
     bool fullscreen = false;
     bool ok = true;
 
@@ -256,8 +257,9 @@ error:
 bool
 wayland_window_show(struct wcore_window *wc_self)
 {
-    struct wayland_window *self = wayland_window(wc_self);
-    struct wayland_display *dpy = wayland_display(wc_self->display);
+    struct wayland_window *self = wayland_window(wegl_surface(wc_self));
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_self->display));
     bool ok = true;
 
     if (dpy->xdg_shell)
@@ -276,7 +278,8 @@ wayland_window_show(struct wcore_window *wc_self)
 bool
 wayland_window_swap_buffers(struct wcore_window *wc_self)
 {
-    struct wayland_display *dpy = wayland_display(wc_self->display);
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_self->display));
     bool ok;
 
     ok = wegl_surface_swap_buffers(wc_self);
@@ -294,13 +297,13 @@ bool
 wayland_window_resize(struct wcore_window *wc_self,
                       int32_t width, int32_t height)
 {
-    struct wayland_window *self = wayland_window(wc_self);
     struct wcore_platform *wc_plat = wc_self->display->platform;
     struct wayland_platform *plat = wayland_platform(wegl_platform(wc_plat));
-    struct wayland_display *dpy = wayland_display(self->wegl.wcore.display);
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_self->display));
 
-    plat->wl_egl.window_resize(wayland_window(wc_self)->wl_window, width,
-                               height, 0, 0);
+    plat->wl_egl.window_resize(wayland_window(wegl_surface(wc_self))->wl_window,
+                               width, height, 0, 0);
 
     if (!wayland_display_sync(dpy))
         return false;
@@ -312,8 +315,9 @@ wayland_window_resize(struct wcore_window *wc_self,
 union waffle_native_window*
 wayland_window_get_native(struct wcore_window *wc_self)
 {
-    struct wayland_window *self = wayland_window(wc_self);
-    struct wayland_display *dpy = wayland_display(wc_self->display);
+    struct wayland_window *self = wayland_window(wegl_surface(wc_self));
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_self->display));
     union waffle_native_window *n_window;
 
     WCORE_CREATE_NATIVE_UNION(n_window, wayland);

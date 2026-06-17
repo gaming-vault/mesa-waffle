@@ -34,7 +34,7 @@ wgbm_window_teardown(struct wgbm_window *self)
 bool
 wgbm_window_destroy(struct wcore_window *wc_self)
 {
-    struct wgbm_window *self = wgbm_window(wc_self);
+    struct wgbm_window *self = wgbm_window(wegl_surface(wc_self));
     bool ok = wgbm_window_teardown(self);
 
     free(self);
@@ -47,7 +47,7 @@ wgbm_window_init(struct wgbm_window *self,
                  struct wcore_config *wc_config,
                  int32_t width, int32_t height)
 {
-    struct wgbm_display *dpy = wgbm_display(wc_config->display);
+    struct wgbm_display *dpy = wgbm_display(wegl_display(wc_config->display));
     struct wgbm_platform *plat = wgbm_platform(wegl_platform(wc_plat));
     uint32_t format = wegl_config(wc_config)->visual;
     bool ok = true;
@@ -152,7 +152,7 @@ wgbm_window_swap_buffers(struct wcore_window *wc_self)
     if (!wegl_surface_swap_buffers(wc_self))
         return false;
 
-    struct wgbm_window *self = wgbm_window(wc_self);
+    struct wgbm_window *self = wgbm_window(wegl_surface(wc_self));
     struct gbm_bo *bo = plat->gbm.surface_lock_front_buffer(self->gbm_surface);
     if (!bo)
         return false;
@@ -167,7 +167,7 @@ wgbm_window_resize(struct wcore_window *wc_self,
 {
     struct wcore_display *wc_dpy = wc_self->display;
     struct wcore_platform *wc_plat = wc_self->display->platform;
-    struct wgbm_window *self = wgbm_window(wc_self);
+    struct wgbm_window *self = wgbm_window(wegl_surface(wc_self));
     struct wgbm_window backup_self;
     struct wcore_context *wc_ctx;
     struct wcore_tinfo *tinfo;
@@ -205,8 +205,8 @@ error:
 union waffle_native_window*
 wgbm_window_get_native(struct wcore_window *wc_self)
 {
-    struct wgbm_window *self = wgbm_window(wc_self);
-    struct wgbm_display *dpy = wgbm_display(wc_self->display);
+    struct wgbm_window *self = wgbm_window(wegl_surface(wc_self));
+    struct wgbm_display *dpy = wgbm_display(wegl_display(wc_self->display));
     union waffle_native_window *n_window;
 
     WCORE_CREATE_NATIVE_UNION(n_window, gbm);

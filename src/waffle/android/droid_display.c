@@ -41,7 +41,7 @@ error:
 bool
 droid_display_disconnect(struct wcore_display *wc_self)
 {
-    struct droid_display *self = droid_display(wc_self);
+    struct droid_display *self = droid_display(wegl_display(wc_self));
     bool ok = true;
 
     if (self->pSFContainer)

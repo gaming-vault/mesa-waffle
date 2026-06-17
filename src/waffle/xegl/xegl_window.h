@@ -19,17 +19,10 @@ struct xegl_window {
     struct wegl_surface wegl;
 };
 
-static inline struct xegl_window*
-xegl_window(struct wcore_window *wc_self)
-{
-    if (wc_self) {
-        struct wegl_surface *wegl_self = container_of(wc_self, struct wegl_surface, wcore);
-        return container_of(wegl_self, struct xegl_window, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(xegl_window,
+                           struct xegl_window,
+                           struct wegl_surface,
+                           wegl)
 
 struct wcore_window*
 xegl_window_create(struct wcore_platform *wc_plat,

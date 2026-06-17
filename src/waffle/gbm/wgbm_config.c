@@ -11,7 +11,7 @@
 union waffle_native_config*
 wgbm_config_get_native(struct wcore_config *wc_config)
 {
-    struct wgbm_display *dpy = wgbm_display(wc_config->display);
+    struct wgbm_display *dpy = wgbm_display(wegl_display(wc_config->display));
     struct wegl_config *config = wegl_config(wc_config);
     union waffle_native_config *n_config;
 

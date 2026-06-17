@@ -53,7 +53,7 @@ error:
 static union waffle_native_config*
 xegl_config_get_native(struct wcore_config *wc_config)
 {
-    struct xegl_display *dpy = xegl_display(wc_config->display);
+    struct xegl_display *dpy = xegl_display(wegl_display(wc_config->display));
     struct wegl_config *config = wegl_config(wc_config);
     union waffle_native_config *n_config;
 
@@ -70,7 +70,7 @@ xegl_config_get_native(struct wcore_config *wc_config)
 static union waffle_native_context*
 xegl_context_get_native(struct wcore_context *wc_ctx)
 {
-    struct xegl_display *dpy = xegl_display(wc_ctx->display);
+    struct xegl_display *dpy = xegl_display(wegl_display(wc_ctx->display));
     struct wegl_context *ctx = wegl_context(wc_ctx);
     union waffle_native_context *n_ctx;
 

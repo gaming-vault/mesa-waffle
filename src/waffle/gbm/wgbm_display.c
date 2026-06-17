@@ -19,7 +19,7 @@
 bool
 wgbm_display_destroy(struct wcore_display *wc_self)
 {
-    struct wgbm_display *self = wgbm_display(wc_self);
+    struct wgbm_display *self = wgbm_display(wegl_display(wc_self));
     struct wcore_platform *wc_plat = wc_self->platform;
     struct wgbm_platform *plat = wgbm_platform(wegl_platform(wc_plat));
     bool ok = wegl_display_teardown(&self->wegl);
@@ -131,7 +131,7 @@ wgbm_display_fill_native(struct wgbm_display *self,
 union waffle_native_display*
 wgbm_display_get_native(struct wcore_display *wc_self)
 {
-    struct wgbm_display *self = wgbm_display(wc_self);
+    struct wgbm_display *self = wgbm_display(wegl_display(wc_self));
     union waffle_native_display *n_dpy;
 
     WCORE_CREATE_NATIVE_UNION(n_dpy, gbm);

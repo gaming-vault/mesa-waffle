@@ -29,17 +29,10 @@ struct wayland_display {
     struct wegl_display wegl;
 };
 
-static inline struct wayland_display*
-wayland_display(struct wcore_display *wc_self)
-{
-    if (wc_self) {
-        struct wegl_display *wegl_self = container_of(wc_self, struct wegl_display, wcore);
-        return container_of(wegl_self, struct wayland_display, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(wayland_display,
+                           struct wayland_display,
+                           struct wegl_display,
+                           wegl)
 
 struct wcore_display*
 wayland_display_connect(struct wcore_platform *wc_plat,

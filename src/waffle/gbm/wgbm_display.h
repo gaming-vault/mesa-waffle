@@ -18,17 +18,10 @@ struct wgbm_display {
     struct wegl_display wegl;
 };
 
-static inline struct wgbm_display*
-wgbm_display(struct wcore_display *wc_self)
-{
-    if (wc_self) {
-        struct wegl_display *wegl_self = container_of(wc_self, struct wegl_display, wcore);
-        return container_of(wegl_self, struct wgbm_display, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(wgbm_display,
+                           struct wgbm_display,
+                           struct wegl_display,
+                           wegl)
 
 struct wcore_display*
 wgbm_display_connect(struct wcore_platform *wc_plat,

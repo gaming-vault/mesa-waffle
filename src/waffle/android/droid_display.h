@@ -16,17 +16,10 @@ struct droid_display {
     struct wegl_display wegl;
 };
 
-static inline struct droid_display*
-droid_display(struct wcore_display *wc_self)
-{
-    if (wc_self) {
-        struct wegl_display *wegl_self = container_of(wc_self, struct wegl_display, wcore);
-        return container_of(wegl_self, struct droid_display, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(droid_display,
+                           struct droid_display,
+                           struct wegl_display,
+                           wegl)
 
 struct wcore_display*
 droid_display_connect(struct wcore_platform *wc_plat,

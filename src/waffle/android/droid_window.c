@@ -22,7 +22,7 @@ droid_window_create(struct wcore_platform *wc_plat,
 {
     struct droid_window *self;
     struct wegl_config *config = wegl_config(wc_config);
-    struct droid_display *dpy = droid_display(wc_config->display);
+    struct droid_display *dpy = droid_display(wegl_display(wc_config->display);
     bool ok = true;
 
     (void) wc_plat;
@@ -63,10 +63,8 @@ bool
 droid_window_destroy(struct wcore_window *wc_self)
 {
     struct droid_window *self = droid_window(wc_self);
-    struct droid_display *dpy;
+    struct droid_display *dpy = droid_display(wegl_display(wc_self->display));
     bool ok = true;
-
-    dpy = droid_display(self->wegl.wcore.display);
 
     ok &= wegl_surface_teardown(&self->wegl);
     droid_destroy_surface(dpy->pSFContainer, self->pANWContainer);
@@ -78,9 +76,7 @@ bool
 droid_window_show(struct wcore_window *wc_self)
 {
     struct droid_window *self = droid_window(wc_self);
-    struct droid_display *dpy;
-
-    dpy = droid_display(wc_self->display);
+    struct droid_display *dpy = droid_display(wegl_display(wc_self->display));
 
     return droid_show_surface(dpy->pSFContainer, self->pANWContainer);
 }
@@ -91,9 +87,7 @@ droid_window_resize(struct wcore_window *wc_self,
                     int32_t height)
 {
     struct droid_window *self = droid_window(wc_self);
-    struct droid_display *dpy;
-
-    dpy = droid_display(wc_self->display);
+    struct droid_display *dpy = droid_display(wegl_display(wc_self->display));
 
     return droid_resize_surface(dpy->pSFContainer, self->pANWContainer,
         width, height);

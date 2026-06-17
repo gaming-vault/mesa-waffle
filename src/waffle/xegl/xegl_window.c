@@ -19,7 +19,7 @@
 bool
 xegl_window_destroy(struct wcore_window *wc_self)
 {
-    struct xegl_window *self = xegl_window(wc_self);
+    struct xegl_window *self = xegl_window(wegl_surface(wc_self));
     bool ok = wegl_surface_teardown(&self->wegl);
 
     ok &= x11_window_teardown(&self->x11);
@@ -35,7 +35,7 @@ xegl_window_create(struct wcore_platform *wc_plat,
                    const intptr_t attrib_list[])
 {
     struct xegl_window *self;
-    struct xegl_display *dpy = xegl_display(wc_config->display);
+    struct xegl_display *dpy = xegl_display(wegl_display(wc_config->display));
     struct wegl_config *config = wegl_config(wc_config);
     bool ok = true;
 
@@ -79,21 +79,22 @@ error:
 bool
 xegl_window_show(struct wcore_window *wc_self)
 {
-    return x11_window_show(&xegl_window(wc_self)->x11);
+    return x11_window_show(&xegl_window(wegl_surface(wc_self))->x11);
 }
 
 bool
 xegl_window_resize(struct wcore_window *wc_self,
                    int32_t width, int32_t height)
 {
-   return x11_window_resize(&xegl_window(wc_self)->x11, width, height);
+    return x11_window_resize(&xegl_window(wegl_surface(wc_self))->x11, width,
+                             height);
 }
 
 union waffle_native_window*
 xegl_window_get_native(struct wcore_window *wc_self)
 {
-    struct xegl_window *self = xegl_window(wc_self);
-    struct xegl_display *dpy = xegl_display(wc_self->display);
+    struct xegl_window *self = xegl_window(wegl_surface(wc_self));
+    struct xegl_display *dpy = xegl_display(wegl_display(wc_self->display));
     union waffle_native_window *n_window;
 
     WCORE_CREATE_NATIVE_UNION(n_window, x11_egl);

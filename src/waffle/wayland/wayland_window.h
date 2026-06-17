@@ -26,17 +26,10 @@ struct wayland_window {
     int32_t window_width, window_height;
 };
 
-static inline struct wayland_window*
-wayland_window(struct wcore_window *wc_self)
-{
-    if (wc_self) {
-        struct wegl_surface *wegl_self = container_of(wc_self, struct wegl_surface, wcore);
-        return container_of(wegl_self, struct wayland_window, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(wayland_window,
+                           struct wayland_window,
+                           struct wegl_surface,
+                           wegl)
 
 struct wcore_window*
 wayland_window_create(struct wcore_platform *wc_plat,

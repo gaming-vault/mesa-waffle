@@ -99,7 +99,8 @@ static union waffle_native_config*
 wayland_config_get_native(struct wcore_config *wc_config)
 {
     struct wegl_config *config = wegl_config(wc_config);
-    struct wayland_display *dpy = wayland_display(wc_config->display);
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_config->display));
     union waffle_native_config *n_config;
 
     WCORE_CREATE_NATIVE_UNION(n_config, wayland);
@@ -115,7 +116,8 @@ wayland_config_get_native(struct wcore_config *wc_config)
 static union waffle_native_context*
 wayland_context_get_native(struct wcore_context *wc_ctx)
 {
-    struct wayland_display *dpy = wayland_display(wc_ctx->display);
+    struct wayland_display *dpy =
+        wayland_display(wegl_display(wc_ctx->display));
     struct wegl_context *ctx = wegl_context(wc_ctx);
     union waffle_native_context *n_ctx;
 

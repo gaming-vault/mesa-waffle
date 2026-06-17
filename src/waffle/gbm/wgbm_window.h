@@ -16,17 +16,10 @@ struct wgbm_window {
     struct wcore_config *wc_config;
 };
 
-static inline struct wgbm_window*
-wgbm_window(struct wcore_window *wc_self)
-{
-    if (wc_self) {
-        struct wegl_surface *wegl_self = container_of(wc_self, struct wegl_surface, wcore);
-        return container_of(wegl_self, struct wgbm_window, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(wgbm_window,
+                           struct wgbm_window,
+                           struct wegl_surface,
+                           wegl)
 
 struct wcore_window*
 wgbm_window_create(struct wcore_platform *wc_plat,

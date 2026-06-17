@@ -22,7 +22,7 @@
 bool
 wayland_display_destroy(struct wcore_display *wc_self)
 {
-    struct wayland_display *self = wayland_display(wc_self);
+    struct wayland_display *self = wayland_display(wegl_display(wc_self));
     bool ok = wegl_display_teardown(&self->wegl);
 
     if (self->wl_display)
@@ -160,7 +160,7 @@ wayland_display_fill_native(struct wayland_display *self,
 union waffle_native_display*
 wayland_display_get_native(struct wcore_display *wc_self)
 {
-    struct wayland_display *self = wayland_display(wc_self);
+    struct wayland_display *self = wayland_display(wegl_display(wc_self));
     union waffle_native_display *n_dpy;
 
     WCORE_CREATE_NATIVE_UNION(n_dpy, wayland);

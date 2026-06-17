@@ -15,17 +15,11 @@ struct droid_window {
     struct wegl_surface wegl;
 };
 
-static inline struct droid_window*
-droid_window(struct wcore_window *wc_self)
-{
-    if (wc_self) {
-        struct wegl_surface *wegl_self = container_of(wc_self, struct wegl_surface, wcore);
-        return container_of(wegl_self, struct droid_window, wegl);
-    }
-    else {
-        return NULL;
-    }
-}
+DEFINE_CONTAINER_CAST_FUNC(droid_surface,
+                           struct droid_surface,
+                           struct wegl_surface,
+                           wegl)
+
 struct wcore_window*
 droid_window_create(struct wcore_platform *wc_plat,
                     struct wcore_config *wc_config,

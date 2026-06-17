@@ -12,7 +12,7 @@
 bool
 xegl_display_destroy(struct wcore_display *wc_self)
 {
-    struct xegl_display *self = xegl_display(wc_self);
+    struct xegl_display *self = xegl_display(wegl_display(wc_self));
     bool ok = wegl_display_teardown(&self->wegl);
 
     ok &= x11_display_teardown(&self->x11);
@@ -58,7 +58,7 @@ xegl_display_fill_native(struct xegl_display *self,
 union waffle_native_display*
 xegl_display_get_native(struct wcore_display *wc_self)
 {
-    struct xegl_display *self = xegl_display(wc_self);
+    struct xegl_display *self = xegl_display(wegl_display(wc_self));
     union waffle_native_display *n_dpy;
 
     WCORE_CREATE_NATIVE_UNION(n_dpy, x11_egl);

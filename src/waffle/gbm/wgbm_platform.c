@@ -127,7 +127,7 @@ error:
 static union waffle_native_context*
 wgbm_context_get_native(struct wcore_context *wc_ctx)
 {
-    struct wgbm_display *dpy = wgbm_display(wc_ctx->display);
+    struct wgbm_display *dpy = wgbm_display(wegl_display(wc_ctx->display));
     struct wegl_context *ctx = wegl_context(wc_ctx);
     union waffle_native_context *n_ctx;
 
