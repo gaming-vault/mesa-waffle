@@ -122,6 +122,7 @@ wegl_platform_teardown(struct wegl_platform *self)
                          "dlclose(\"%s\") failed: %s",
                          libEGL_filename, dlerror());
         }
+        self->egl.handle = NULL;
     }
 
     posix_platform_teardown(&self->wcore);
@@ -136,7 +137,6 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
         "libGLESv1_CM.so.1",
         "libGLESv2.so.2",
     };
-    bool ok = true;
 
     wcore_platform_init(&self->wcore);
     posix_platform_init(&self->wcore, dso_names);
@@ -151,8 +151,7 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
         wcore_errorf(WAFFLE_ERROR_FATAL,
                      "dlopen(\"%s\") failed: %s",
                      libEGL_filename, dlerror());
-        ok = false;
-        goto error;
+        return false;
     }
 
 #define RETRIEVE_EGL_SYMBOL(function)                                          \
@@ -160,7 +159,6 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
     if (!self->egl.function) {                                                 \
         wcore_errorf(WAFFLE_ERROR_FATAL, "dlsym(\"%s\", \"%s\") failed: %s",   \
                      libEGL_filename, "egl" #function, dlerror());             \
-        ok = false;                                                            \
         goto error;                                                            \
     }
 
@@ -232,9 +230,9 @@ wegl_platform_init(struct wegl_platform *self, EGLenum egl_platform)
         self->egl_display_type = egl_display;
         setup_env(self);
     }
+    return true;
 
 error:
-    // On failure the caller of wegl_platform_init will trigger it's own
-    // destruction which will execute wegl_platform_teardown.
-    return ok;
+    wegl_platform_teardown(self);
+    return false;
 }
